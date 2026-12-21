@@ -4,8 +4,8 @@ import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Isaac Espada Labs',
-  description: 'Laboratorio independiente de ingeniería agéntica, La Churrería y productos IA.',
+  title: 'Isakespada Labs',
+  description: 'Laboratorio independiente de ingeniería agéntica, Venom y productos IA.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

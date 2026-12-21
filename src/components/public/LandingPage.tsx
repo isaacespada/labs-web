@@ -2,7 +2,7 @@
  * @file LandingPage.tsx
  * @module public
  * @tags @tag:ui:screen @tag:flow:public-showcase @tag:data:public
- * @summary Cara pública v0 de Isaac Espada Labs con identidad técnica y acceso a /brain.
+ * @summary Cara pública v0 de Isakespada Labs con identidad técnica y acceso a /brain.
  */
 import { ArrowRight, Bot, Cpu, Layers, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
@@ -18,7 +18,7 @@ export function LandingPage() {
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg font-mono text-xs font-bold">
               IL
             </span>
-            <span>Isaac Espada Labs</span>
+            <span>Isakespada Labs</span>
           </Link>
           <div className="flex items-center gap-3">
             <ThemeToggleButton />
@@ -43,8 +43,8 @@ export function LandingPage() {
             Software autónomo, arquitectura de producción y criterio técnico real.
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-fg-muted">
-            Isaac Espada Labs diseña y opera sistemas agénticos de ingeniería. Nuestro servicio
-            gestionado principal, <strong className="text-fg">La Churrería</strong>, evoluciona
+            Isakespada Labs diseña y opera sistemas agénticos de ingeniería. Nuestro servicio
+            gestionado principal, <strong className="text-fg">Venom</strong>, evoluciona
             repositorios de producto con control de calidad estricto, trazabilidad completa y
             aprobación humana en cada paso.
           </p>
@@ -68,7 +68,7 @@ export function LandingPage() {
         <section id="servicios" className="mt-20 grid gap-5 md:grid-cols-3">
           <SurfaceCard>
             <Cpu className="mb-4 h-5 w-5 text-fg" />
-            <h2 className="text-base font-semibold">La Churrería (Servicio Gestionado)</h2>
+            <h2 className="text-base font-semibold">Venom (Servicio Gestionado)</h2>
             <p className="mt-2 text-sm leading-relaxed text-fg-muted">
               Fábrica multi-agente dedicada por proyecto. Conectamos tus repositorios en nuestra
               infraestructura aislada y gestionas PRD, seguimiento y aprobaciones desde tu panel.
@@ -102,7 +102,7 @@ export function LandingPage() {
                 Admisión bajo conversación previa
               </div>
               <h3 className="mt-2 text-xl font-semibold">
-                ¿Quieres evaluar La Churrería para tu producto?
+                ¿Quieres evaluar Venom para tu producto?
               </h3>
               <p className="mt-2 text-sm text-fg-muted">
                 Trabajamos con plazas limitadas y revisión manual de arquitectura antes de activar
@@ -123,7 +123,7 @@ export function LandingPage() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 text-xs text-fg-muted">
-          <span>© {new Date().getFullYear()} Isaac Espada Labs</span>
+          <span>© {new Date().getFullYear()} Isakespada Labs</span>
           <span className="font-mono">Capa 1 · v0.1</span>
         </div>
       </footer>
