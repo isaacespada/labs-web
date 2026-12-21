@@ -38,10 +38,11 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (request.nextUrl.pathname.startsWith('/brain') && !user) {
+  const path = request.nextUrl.pathname;
+  if ((path.startsWith('/brain') || path.startsWith('/portal')) && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
-    loginUrl.searchParams.set('next', request.nextUrl.pathname);
+    loginUrl.searchParams.set('next', path);
     return NextResponse.redirect(loginUrl);
   }
 
@@ -49,5 +50,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/brain/:path*', '/login'],
+  matcher: ['/brain/:path*', '/portal/:path*', '/login'],
 };

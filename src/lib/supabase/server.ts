@@ -33,13 +33,17 @@ export async function createServerSupabaseClient() {
   });
 }
 
-export interface OwnerSessionInfo {
+export interface AuthenticatedSessionInfo {
   userId: string;
   email: string;
+  role: 'owner' | 'client';
+}
+
+export interface OwnerSessionInfo extends AuthenticatedSessionInfo {
   role: 'owner';
 }
 
-export async function getOwnerSession(): Promise<OwnerSessionInfo | null> {
+export async function getAuthenticatedSession(): Promise<AuthenticatedSessionInfo | null> {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
@@ -54,13 +58,21 @@ export async function getOwnerSession(): Promise<OwnerSessionInfo | null> {
     .eq('id', user.id)
     .maybeSingle<{ id: string; email: string; role: string }>();
 
-  if (!profile || profile.role !== 'owner') {
+  if (!profile) {
     return null;
   }
 
   return {
     userId: profile.id,
     email: profile.email,
-    role: 'owner',
+    role: profile.role === 'owner' ? 'owner' : 'client',
   };
+}
+
+export async function getOwnerSession(): Promise<OwnerSessionInfo | null> {
+  const session = await getAuthenticatedSession();
+  if (!session || session.role !== 'owner') {
+    return null;
+  }
+  return { ...session, role: 'owner' };
 }

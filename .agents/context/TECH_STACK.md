@@ -67,7 +67,9 @@ labs-web/
     │   │   ├── client.ts         # Cliente navegador (@supabase/ssr)
     │   │   └── server.ts         # Cliente servidor + getOwnerSession()
     │   └── brain/                # Clientes tipados + schemas Zod por dominio
+    │       ├── brain.http.ts
     │       ├── brain.schemas.ts
+    │       ├── portal.client.ts
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
@@ -77,7 +79,8 @@ labs-web/
     │   │   ├── SurfaceCard.tsx
     │   │   ├── StatusBadge.tsx
     │   │   └── DialogModal.tsx
-    │   ├── public/               # Cara pública de Isaac Espada Labs
+    │   ├── public/               # Cara pública comercial de Isakespada Labs + formulario de leads
+    │   │   ├── LeadRequestForm.tsx
     │   │   └── LandingPage.tsx
     │   ├── auth/                 # Login privado owner
     │   │   └── LoginPage.tsx
@@ -101,11 +104,17 @@ labs-web/
     │   │   ├── RadarBriefingCard.tsx
     │   │   ├── RadarSourcesCard.tsx
     │   │   └── RadarPage.tsx
-    │   └── backlog/              # Capa 3.5: Bandeja de Decisiones + Comandas Venom
-    │       ├── BacklogBadges.tsx
-    │       ├── BacklogCreateModal.tsx
-    │       ├── BacklogItemCard.tsx
-    │       └── BacklogPage.tsx
+    │   ├── backlog/              # Capa 3.5: Bandeja de Decisiones + Comandas Venom
+    │   │   ├── BacklogBadges.tsx
+    │   │   ├── BacklogCreateModal.tsx
+    │   │   ├── BacklogItemCard.tsx
+    │   │   └── BacklogPage.tsx
+    │   ├── clients/              # Capa 4 (Owner): Gestor comercial de Leads y Clientes contratados
+    │   │   ├── ClientProjectAdminCard.tsx
+    │   │   └── ClientsAdminPage.tsx
+    │   └── portal/               # Capa 4 (Multi-Tenant): Hub de Servicios Contratados (launcher a Venom HQ)
+    │       ├── PortalShell.tsx
+    │       └── PortalProjectsPage.tsx
     └── app/                      # Rutas Next.js ultra-finas (solo auth + carga SSR)
         ├── globals.css
         ├── layout.tsx
@@ -123,11 +132,16 @@ labs-web/
             │   └── page.tsx      # Renderiza <RadarPage />
             ├── backlog/
             │   └── page.tsx      # Renderiza <BacklogPage />
+            ├── clients/
+            │   └── page.tsx      # Renderiza <ClientsAdminPage />
             ├── assets/
             │   ├── page.tsx      # Renderiza <AssetsListPage />
             │   └── [slug]/page.tsx # Renderiza <AssetDetailPage />
             └── jobs/
                 └── page.tsx      # Renderiza <JobsListPage />
+        └── portal/               # Capa 4: Hub Multi-Tenant protegido SSR (launcher a Venom HQ)
+            ├── layout.tsx        # Verifica getAuthenticatedSession() -> <PortalShell>
+            └── page.tsx          # Renderiza <PortalProjectsPage />
 ```
 
 ---

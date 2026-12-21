@@ -336,3 +336,55 @@ export type MemoryBackupSnapshot = z.infer<typeof memoryBackupSnapshotSchema>;
 export type BacklogItemKind = z.infer<typeof backlogKindSchema>;
 export type BacklogItemStatus = z.infer<typeof backlogStatusSchema>;
 export type BacklogItem = z.infer<typeof backlogItemSchema>;
+
+export const clientLeadStatusSchema = z.enum(['pending', 'contacted', 'approved', 'rejected']);
+export const clientProjectStatusSchema = z.enum(['onboarding', 'active', 'paused', 'archived']);
+
+export const clientLeadSchema = z.object({
+  id: z.string().uuid(),
+  full_name: z.string(),
+  email: z.string(),
+  company_or_project: z.string(),
+  tech_stack: z.string(),
+  message: z.string(),
+  status: clientLeadStatusSchema,
+  owner_notes: z.string(),
+  converted_project_id: z.string().uuid().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const clientMemberSchema = z.object({
+  id: z.string().uuid(),
+  project_id: z.string().uuid(),
+  user_id: z.string().uuid(),
+  member_role: z.enum(['client_admin', 'viewer']),
+  email: z.string(),
+  invited: z.boolean().optional(),
+  created_at: z.string(),
+});
+
+export const clientProjectSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  name: z.string(),
+  client_company: z.string(),
+  service_name: z.string(),
+  status: clientProjectStatusSchema,
+  venom_version: z.string(),
+  summary: z.string(),
+  control_panel_url: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const adminClientProjectSchema = clientProjectSchema.extend({
+  members: z.array(clientMemberSchema).default([]),
+});
+
+export type ClientLead = z.infer<typeof clientLeadSchema>;
+export type ClientLeadStatus = z.infer<typeof clientLeadStatusSchema>;
+export type ClientProject = z.infer<typeof clientProjectSchema>;
+export type AdminClientProject = z.infer<typeof adminClientProjectSchema>;
+export type ClientProjectStatus = z.infer<typeof clientProjectStatusSchema>;
+export type ClientMember = z.infer<typeof clientMemberSchema>;

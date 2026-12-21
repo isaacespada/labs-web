@@ -16,6 +16,7 @@ import {
   LogOut,
   Phone,
   Radar,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -35,6 +36,7 @@ const activeNav = [
   { href: '/brain/inbox', label: 'Inbox URLs', icon: Inbox },
   { href: '/brain/radar', label: 'Radar 24/7', icon: Radar },
   { href: '/brain/backlog', label: 'Backlog', icon: ClipboardList },
+  { href: '/brain/clients', label: 'Clientes / Portal', icon: Users },
   { href: '/brain/assets', label: 'Activos y Memoria', icon: Database },
   { href: '/brain/jobs', label: 'Cola de Jobs', icon: ListChecks },
 ];
@@ -145,6 +147,9 @@ export function BrainShell({ ownerEmail, children }: BrainShellProps) {
             </Link>
             <Link href="/brain/backlog" className="text-xs text-fg-muted hover:text-fg">
               Backlog
+            </Link>
+            <Link href="/brain/clients" className="text-xs text-fg-muted hover:text-fg">
+              Clientes
             </Link>
             <Link href="/brain/assets" className="text-xs text-fg-muted hover:text-fg">
               Activos

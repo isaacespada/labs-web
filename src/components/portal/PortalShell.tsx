@@ -1,0 +1,73 @@
+/**
+ * @file PortalShell.tsx
+ * @module portal
+ * @tags @tag:ui:modal @tag:flow:client-portal @tag:data:profiles
+ * @summary Shell privado aislado del Portal de Clientes Venom (sin exposición de /brain ni motor interno).
+ */
+'use client';
+
+import { ArrowLeft, Layers, LogOut } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+
+interface PortalShellProps {
+  userEmail: string;
+  role: 'owner' | 'client';
+  children: ReactNode;
+}
+
+export function PortalShell({ userEmail, role, children }: PortalShellProps) {
+  const router = useRouter();
+
+  async function handleSignOut() {
+    const supabase = createBrowserSupabaseClient();
+    await supabase.auth.signOut();
+    router.push('/login');
+    router.refresh();
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
+          <Link href="/portal" className="flex items-center gap-2.5 font-semibold">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
+              <Layers className="h-4 w-4" />
+            </span>
+            <div className="leading-tight">
+              <div className="text-sm">Venom · Panel de Control</div>
+              <div className="font-mono text-[11px] text-fg-muted">Isakespada Labs</div>
+            </div>
+          </Link>
+
+          <div className="flex items-center gap-3">
+            {role === 'owner' && (
+              <Link
+                href="/brain/clients"
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Labs Brain
+              </Link>
+            )}
+            <span className="hidden font-mono text-xs text-fg-muted sm:inline">{userEmail}</span>
+            <ThemeToggleButton />
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Salir
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl flex-1 p-6">{children}</main>
+    </div>
+  );
+}

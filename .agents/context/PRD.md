@@ -16,9 +16,9 @@
 2. **Panel Privado de `Labs Brain` (`/brain/*` — solo Owner):**
    - Centro de mando personal del "Yo Duplicado" 24/7, diseñado para operar desde escritorio o móvil sin necesidad de abrir el PC/IDE.
    - Permite gestionar la **Memoria Viva** en 3 capas (activos/bloques semánticos, conexiones y lecciones aprendidas), monitorizar la salud y cola del motor, lanzar y revisar análisis bajo demanda de enlaces (Capa 2), consultar briefings/alertas del radar 24/7 (Capa 3) y aprobar en 1 clic propuestas/PRs despachados por `labs-brain` hacia `labs-web`, `la-churreria` o el propio `labs-brain`.
-3. **Portal de Clientes Gestionados (`/portal/*` — Capa 4, multi-tenant aislado):**
-   - Espacio privado donde cada cliente aprobado de **La Churrería** (incluidos proyectos propios tratados como clientes) ve únicamente su proyecto (PRD, hitos, seguimiento y aprobaciones).
-   - El cliente **nunca** accede al código ni al motor de La Churrería.
+3. **Portal Hub de Clientes (`/portal` — Capa 4, multi-tenant aislado):**
+   - Espacio privado ligero donde cada cliente aprobado ve únicamente las fichas de sus servicios contratados con Isakespada Labs y accede en 1 clic a su **Panel de Control aislado de Venom HQ** (`control_panel_url`).
+   - El PRD, las peticiones de cambio, el seguimiento y las aprobaciones de cada proyecto viven exclusivamente dentro de la instancia Venom HQ de ese cliente (nunca duplicados en `labs-web`/`labs-brain`), y el cliente **nunca** accede al código ni al motor de Venom.
 
 ---
 
@@ -31,7 +31,8 @@
 | **Capa 3** | **Radar Autónomo (`/brain/radar`)** | Vista de briefing diario (`08:30` España con aviso de horario silencioso `20:30–08:30`), feed de señal filtrada (ocultando ruido por defecto), fechas de publicación/detección, chapa `Profundizado` con puntuación sincronizada, promoción 1 clic a `/brain/inbox`, gestión CRUD de fuentes RSS/GitHub, simulador/pegado manual de newsletters, auto-refresco en vivo en Radar/Jobs (con duración y chapas de relevancia) y botón de Backup Memoria JSON 0 € en `/brain`. | ✅ Completada y verificada E2E en `labs-dev` |
 | **Capa 3.5** | **Backlog de Decisiones (`/brain/backlog`)** | Bandeja con 5 pestañas de estado, filtro por activo, creación manual, descarte con checkbox opcional para guardar regla en `brain_lessons`, editor/generador de **Comanda Venom (0 €)** con copia en 1 clic + `pr_url`, y botones **`Pasar a Backlog`** en `/brain/radar` y `/brain/inbox/[id]`. | ✅ Completada y verificada E2E en `labs-dev` |
 | **Capa 3.6** | **Repos Git en Activos (`[AUTO-GIT]`)** | Tarjeta `AssetReposCard` en `/brain/assets/[slug]` para vincular repositorios Git (`repo_refs`: etiqueta, URL, rama, `local_path` opcional) + botón **Sincronizar Git (0 €)** refrescando en vivo el bloque `[AUTO-GIT]` del Context Pack + corrección global de `DELETE` sin `Content-Type: application/json`. | ✅ Completada y verificada E2E en `labs-dev` |
-| **Capa 4** | **Escaparate Comercial y Portal (`/`, `/portal`)** | Web comercial completa de Isaac Espada Labs, solicitud cualificada para La Churrería (aprobación manual del owner) y portal multi-tenant `/portal` para seguimiento de PRD/hitos/aprobaciones del cliente. | ⏳ Planificada |
+| **Capa 4** | **Escaparate Comercial y Hub de Clientes (`/`, `/login`, `/brain/clients`, `/portal`)** | Web comercial de Isakespada Labs (Venom gestionado + sección extensible de Productos/Casos del Laboratorio), registro/login cliente con rol `client` automático, solicitud autenticada con correo bloqueado al JWT (anti-spam + aviso Telegram), gestor Owner `/brain/clients` con conversión en 1 clic (`Activar como Cliente`), y Hub `/portal` multi-tenant con `Mis solicitudes` y enlace `control_panel_url` hacia Venom HQ (sin duplicar PRD ni backlog cliente en Labs). | ✅ Completada y verificada E2E en `labs-dev` |
+| **Capa 4.5** | **Pre-venta IA (Estimador + Maqueta Visual)** | Estimador de alcance basado en documentación aportada por el cliente + generador de maqueta visual sin funcionalidad como herramienta comercial previa a contratación. | ⏳ Planificada |
 | **Capa 5** | **Integración con Voz (`/brain/voice`)** | **5a (0 €):** Panel y logs del bot privado de Telegram con notas de voz. **5b:** Historial de llamadas telefónicas entrantes/salientes, transcripciones, umbrales de alertas críticas y horarios. | ⏳ Planificada |
 
 ---
