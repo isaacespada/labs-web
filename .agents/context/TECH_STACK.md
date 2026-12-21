@@ -70,6 +70,7 @@ labs-web/
     │       ├── brain.http.ts
     │       ├── brain.schemas.ts
     │       ├── portal.client.ts
+    │       ├── assistant.client.ts
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
@@ -112,6 +113,9 @@ labs-web/
     │   ├── clients/              # Capa 4 (Owner): Gestor comercial de Leads y Clientes contratados
     │   │   ├── ClientProjectAdminCard.tsx
     │   │   └── ClientsAdminPage.tsx
+    │   ├── assistant/            # Capa 5a (Owner): Historial Telegram Voz, selector/preview de voz y Chat Web
+    │   │   ├── VoiceSettingsBar.tsx
+    │   │   └── AssistantPage.tsx
     │   └── portal/               # Capa 4 (Multi-Tenant): Hub de Servicios Contratados (launcher a Venom HQ)
     │       ├── PortalShell.tsx
     │       └── PortalProjectsPage.tsx

@@ -59,3 +59,5 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/public/LeadRequestForm.tsx` (`@tag:ui:component`) — Formulario comercial autenticado con correo bloqueado al JWT verificado (exige cuenta para evitar spam).
    - `src/components/clients/ClientProjectAdminCard.tsx` (`@tag:ui:card`) — Ficha comercial Owner de cliente contratado (`service_name`, `venom_version`, `control_panel_url` y accesos a `/portal`).
    - `src/components/portal/PortalShell.tsx` (`@tag:ui:modal`) — Layout aislado del Hub de Servicios Contratados (`/portal`).
+   - `src/components/assistant/AssistantPage.tsx` (`@tag:ui:panel`) — Historial persistente de Telegram Voz y chat directo en `/brain/assistant`.
+   - `src/components/assistant/VoiceSettingsBar.tsx` (`@tag:ui:controls`) — Selector de voz neural española, velocidad, modo de respuesta y reproductor **Probar voz**.

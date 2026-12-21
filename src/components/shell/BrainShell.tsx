@@ -14,8 +14,10 @@ import {
   Inbox,
   ListChecks,
   LogOut,
+  Mic,
   Phone,
   Radar,
+  Sparkles,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -33,6 +35,7 @@ interface BrainShellProps {
 
 const activeNav = [
   { href: '/brain', label: 'Dashboard', icon: Activity },
+  { href: '/brain/assistant', label: 'Voz / Asistente', icon: Mic },
   { href: '/brain/inbox', label: 'Inbox URLs', icon: Inbox },
   { href: '/brain/radar', label: 'Radar 24/7', icon: Radar },
   { href: '/brain/backlog', label: 'Backlog', icon: ClipboardList },
@@ -41,7 +44,10 @@ const activeNav = [
   { href: '/brain/jobs', label: 'Cola de Jobs', icon: ListChecks },
 ];
 
-const upcomingNav = [{ label: 'Voz / Teléfono', capa: 'Capa 5', icon: Phone }];
+const upcomingNav = [
+  { label: 'Pre-venta IA', capa: 'Capa 4.5', icon: Sparkles },
+  { label: 'Teléfono Live', capa: 'Capa 5b', icon: Phone },
+];
 
 export function BrainShell({ ownerEmail, children }: BrainShellProps) {
   const pathname = usePathname();

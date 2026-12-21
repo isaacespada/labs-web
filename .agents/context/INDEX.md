@@ -28,5 +28,5 @@
 
 ## 📌 Estado Actual
 
-- **Fase activa:** Capa 4 completada y verificada E2E en `labs-dev` (Web comercial en `/` con Venom + Productos/Casos del Laboratorio, registro/login cliente en `/login`, formulario de solicitud autenticado con email bloqueado al JWT, gestor Owner `/brain/clients` con botón 1 clic `Activar como Cliente`, y Hub multi-tenant `/portal` con `Mis solicitudes` + acceso directo a Venom HQ). Mapa completo de flujos documentado en `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md` (sección 8).
+- **Fase activa:** Capa 5a completada y verificada E2E en `labs-dev` (Pantalla `/brain/assistant` con historial persistente de Telegram Voz y Chat Web, selector de 7 voces neuronales en español + velocidad `0.9x`–`1.2x` + modo de respuesta de audio + botón **Probar voz** en navegador, y enlace **Voz / Asistente** en `BrainShell`). Mapa completo de flujos documentado en `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md` (sección 8).
 - **Regla de avance:** No implementar código de una capa hasta aprobar su diseño en `PRD.md` y `TECH_STACK.md`.
