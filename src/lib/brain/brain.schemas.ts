@@ -24,6 +24,30 @@ export const deepHealthSchema = z.object({
   }),
 });
 
+export const repoRefSchema = z.object({
+  label: z.string(),
+  url: z.string(),
+  branch: z.string().default('main'),
+  local_path: z.string().optional(),
+});
+
+export const assetGitSyncResultSchema = z.object({
+  assetSlug: z.string(),
+  syncedCount: z.number(),
+  results: z.array(
+    z.object({
+      label: z.string(),
+      url: z.string(),
+      sourceMethod: z.enum(['local-fs', 'github-api']),
+      blockId: z.string(),
+      nodeVersion: z.string().nullable(),
+      scriptsCount: z.number(),
+      status: z.enum(['synced', 'error']),
+      error: z.string().optional(),
+    }),
+  ),
+});
+
 export const assetSchema = z.object({
   id: z.string().uuid(),
   slug: z.string(),
@@ -35,7 +59,7 @@ export const assetSchema = z.object({
   tech_stack: z.array(z.string()),
   strategic_goals: z.string(),
   constraints: z.string(),
-  repo_refs: z.array(z.unknown()),
+  repo_refs: z.array(repoRefSchema).default([]),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -109,6 +133,8 @@ export const brainJobSchema = z.object({
 });
 
 export type DeepHealth = z.infer<typeof deepHealthSchema>;
+export type RepoRef = z.infer<typeof repoRefSchema>;
+export type AssetGitSyncResult = z.infer<typeof assetGitSyncResultSchema>;
 export type Asset = z.infer<typeof assetSchema>;
 export type ContextBlock = z.infer<typeof contextBlockSchema>;
 export type BrainLesson = z.infer<typeof lessonSchema>;

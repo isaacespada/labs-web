@@ -85,9 +85,10 @@ labs-web/
     │   │   └── BrainShell.tsx
     │   ├── dashboard/            # Salud del motor, presupuesto Free-First y proveedores
     │   │   └── BrainDashboardPage.tsx
-    │   ├── assets/               # Gestor de Activos, Memoria Viva y Context Pack
+    │   ├── assets/               # Gestor de Activos, Memoria Viva, Repos Git y Context Pack
     │   │   ├── AssetsListPage.tsx
     │   │   ├── AssetCreateModal.tsx
+    │   │   ├── AssetReposCard.tsx
     │   │   └── AssetDetailPage.tsx
     │   ├── jobs/                 # Visor de cola brain_jobs + Ping E2E
     │   │   └── JobsListPage.tsx

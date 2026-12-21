@@ -9,6 +9,7 @@
 import { ArrowLeft, Eye, Plus, ShieldAlert, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { AssetReposCard } from '@/components/assets/AssetReposCard';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -94,8 +95,13 @@ export function AssetDetailPage({ slug }: { slug: string }) {
   }
 
   async function handleDeleteBlock(id: string) {
-    await brainApi.deleteContextBlock(id);
-    await loadAll();
+    setError(null);
+    try {
+      await brainApi.deleteContextBlock(id);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error eliminando bloque');
+    }
   }
 
   async function handleAddLesson(event: FormEvent) {
@@ -150,6 +156,8 @@ export function AssetDetailPage({ slug }: { slug: string }) {
           {error}
         </SurfaceCard>
       )}
+
+      {asset && <AssetReposCard asset={asset} onSynced={loadAll} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">

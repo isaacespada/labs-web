@@ -28,5 +28,5 @@
 
 ## 📌 Estado Actual
 
-- **Fase activa:** Capa 3.5 completada y verificada E2E en `labs-dev` (`/brain/backlog` con 5 pestañas de estado, filtro por activo, creación manual, descarte con checkbox opcional a `brain_lessons`, generador/copiado de Comanda Venom 0 € + `pr_url`, y botones 1 clic `Pasar a Backlog` en `/brain/radar` y `/brain/inbox/[id]`). Siguiente bloque planificado: Capa 3.6 (Repos Git en Activos + Sincronizador `[AUTO-GIT]`).
+- **Fase activa:** Capa 3.6 completada y verificada E2E en `labs-dev` (`AssetReposCard` en `/brain/assets/[slug]` para vincular repos Git y lanzar `Sincronizar Git (0 €)`, corrección de peticiones `DELETE` sin cuerpo JSON en `brain.client.ts`). Siguiente bloque planificado: **Capa 4 (Web Pública Comercial + Portal Multi-Tenant de Clientes `/portal`)**.
 - **Regla de avance:** No implementar código de una capa hasta aprobar su diseño en `PRD.md` y `TECH_STACK.md`.

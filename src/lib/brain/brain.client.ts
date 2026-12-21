@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createBrowserSupabaseClient } from '../supabase/client';
 import {
+  assetGitSyncResultSchema,
   assetSchema,
   backlogItemSchema,
   brainJobSchema,
@@ -14,6 +15,7 @@ import {
   radarSourceSchema,
   urlAnalysisSchema,
   type Asset,
+  type AssetGitSyncResult,
   type BacklogItem,
   type BacklogItemKind,
   type BacklogItemStatus,
@@ -53,12 +55,16 @@ async function brainRequest<TSchema extends z.ZodTypeAny>(
   init?: RequestInit,
 ): Promise<z.infer<TSchema>> {
   const token = await getAccessToken();
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    ...(init?.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+  };
+
   const response = await fetch(`${getBrainBaseUrl()}${path}`, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...(init?.headers ?? {}),
+      ...headers,
+      ...(init?.headers as Record<string, string> | undefined),
     },
   });
 
@@ -100,12 +106,31 @@ export const brainApi = {
 
   updateAsset: (
     slug: string,
-    payload: Partial<Pick<Asset, 'name' | 'status' | 'priority' | 'summary' | 'strategic_goals' | 'constraints' | 'tech_stack'>>,
+    payload: Partial<
+      Pick<
+        Asset,
+        | 'name'
+        | 'status'
+        | 'priority'
+        | 'summary'
+        | 'strategic_goals'
+        | 'constraints'
+        | 'tech_stack'
+        | 'repo_refs'
+      >
+    >,
   ): Promise<Asset> =>
     brainRequest(`/api/v1/assets/${encodeURIComponent(slug)}`, assetSchema, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
+
+  syncAssetGit: (slug: string): Promise<AssetGitSyncResult> =>
+    brainRequest(
+      `/api/v1/assets/${encodeURIComponent(slug)}/sync-git`,
+      assetGitSyncResultSchema,
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
 
   listContextBlocks: (assetId: string): Promise<ContextBlock[]> =>
     brainRequest(
