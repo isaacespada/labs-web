@@ -7,12 +7,15 @@ import {
   contextPackSchema,
   deepHealthSchema,
   lessonSchema,
+  urlAnalysisSchema,
   type Asset,
   type BrainJob,
   type BrainLesson,
   type ContextBlock,
   type ContextPack,
   type DeepHealth,
+  type UrlAnalysis,
+  type UrlVerdictCode,
 } from './brain.schemas';
 
 function getBrainBaseUrl(): string {
@@ -160,4 +163,60 @@ export const brainApi = {
       method: 'POST',
       body: JSON.stringify({ message }),
     }),
+
+  listAnalyses: (opts?: { verdict?: UrlVerdictCode; limit?: number }): Promise<UrlAnalysis[]> => {
+    const params = new URLSearchParams();
+    params.set('limit', String(opts?.limit ?? 40));
+    if (opts?.verdict) params.set('verdict', opts.verdict);
+    return brainRequest(`/api/v1/analyzer?${params.toString()}`, z.array(urlAnalysisSchema));
+  },
+
+  getAnalysis: (id: string): Promise<UrlAnalysis> =>
+    brainRequest(`/api/v1/analyzer/${encodeURIComponent(id)}`, urlAnalysisSchema),
+
+  submitAnalysis: (payload: { url: string; user_note?: string }): Promise<UrlAnalysis> =>
+    brainRequest('/api/v1/analyzer/submit', urlAnalysisSchema, {
+      method: 'POST',
+      body: JSON.stringify({
+        url: payload.url,
+        user_note: payload.user_note ?? '',
+        submitted_via: 'web',
+      }),
+    }),
+
+  submitAnalysisFeedback: (
+    id: string,
+    payload: {
+      feedback: 'approved' | 'corrected' | 'dismissed';
+      note?: string;
+      corrected_verdict?: UrlVerdictCode;
+    },
+  ): Promise<{ analysis: UrlAnalysis; createdLessonId: string | null }> =>
+    brainRequest(
+      `/api/v1/analyzer/${encodeURIComponent(id)}/feedback`,
+      z.object({
+        analysis: urlAnalysisSchema,
+        createdLessonId: z.string().uuid().nullable(),
+      }),
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  promoteAnalysisToEval: (
+    id: string,
+    payload?: { expected_verdict?: UrlVerdictCode; notes?: string },
+  ): Promise<{ analysis: UrlAnalysis; evalCaseId: string }> =>
+    brainRequest(
+      `/api/v1/analyzer/${encodeURIComponent(id)}/promote-eval`,
+      z.object({
+        analysis: urlAnalysisSchema,
+        evalCaseId: z.string().uuid(),
+      }),
+      {
+        method: 'POST',
+        body: JSON.stringify(payload ?? {}),
+      },
+    ),
 };

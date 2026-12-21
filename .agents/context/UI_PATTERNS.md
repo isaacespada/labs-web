@@ -48,3 +48,4 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/ui/StatusBadge.tsx` (`@tag:ui:component`) — Insignia semántica (`neutral`, `success`, `warning`, `danger`, `info`).
    - `src/components/ui/DialogModal.tsx` (`@tag:ui:modal`) — Envoltorio canónico de modal web.
    - `src/components/shell/BrainShell.tsx` (`@tag:ui:modal`) — Navegación privada de `/brain/*`.
+   - `src/components/inbox/VerdictBadge.tsx` (`@tag:ui:component`) — Insignias canónicas de veredicto (`VerdictBadge`) y calidad de extracción (`ExtractionQualityBadge`).

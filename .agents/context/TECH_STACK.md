@@ -89,8 +89,12 @@ labs-web/
     │   │   ├── AssetsListPage.tsx
     │   │   ├── AssetCreateModal.tsx
     │   │   └── AssetDetailPage.tsx
-    │   └── jobs/                 # Visor de cola brain_jobs + Ping E2E
-    │       └── JobsListPage.tsx
+    │   ├── jobs/                 # Visor de cola brain_jobs + Ping E2E
+    │   │   └── JobsListPage.tsx
+    │   └── inbox/                # Capa 2: Analizador de URLs + Abogado del Diablo
+    │       ├── VerdictBadge.tsx
+    │       ├── InboxListPage.tsx
+    │       └── AnalysisDetailPage.tsx
     └── app/                      # Rutas Next.js ultra-finas (solo auth + carga SSR)
         ├── globals.css
         ├── layout.tsx
@@ -101,6 +105,9 @@ labs-web/
         └── brain/
             ├── layout.tsx        # Verifica getOwnerSession() -> <BrainShell>
             ├── page.tsx          # Renderiza <BrainDashboardPage />
+            ├── inbox/
+            │   ├── page.tsx      # Renderiza <InboxListPage />
+            │   └── [id]/page.tsx # Renderiza <AnalysisDetailPage />
             ├── assets/
             │   ├── page.tsx      # Renderiza <AssetsListPage />
             │   └── [slug]/page.tsx # Renderiza <AssetDetailPage />

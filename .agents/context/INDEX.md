@@ -28,5 +28,5 @@
 
 ## 📌 Estado Actual
 
-- **Fase activa:** Capa 1 completada y verificada E2E en `labs-dev` (auth SSR, Modo Noche/Día, Dashboard de salud, Memoria Viva + Context Pack y Ping E2E en verde). Listo para diseñar la Capa 2.
+- **Fase activa:** Capa 2 completada y verificada E2E en `labs-dev` (`/brain/inbox` y `/brain/inbox/[id]` con veredictos, Abogado del Diablo, los 3 botones de feedback y branding Isakespada Labs / Venom). Listo para commit/push de Capa 2 y diseño de Capa 3.
 - **Regla de avance:** No implementar código de una capa hasta aprobar su diseño en `PRD.md` y `TECH_STACK.md`.
