@@ -1,0 +1,80 @@
+# 🌐 `labs-web` — Documento de Requisitos de Producto (PRD)
+
+> **Especificación viva de la web pública de Isaac Espada Labs, el panel privado de `Labs Brain` (`/brain`) y el futuro portal de clientes gestionados (`/portal`).**
+> **Versión:** 1.0 (Capa 1 alineada — lista para aprobación final antes de implementar) · **Repositorio:** `isaacespada/labs-web`
+
+---
+
+## 1. Visión del Producto
+
+`labs-web` es la interfaz web unificada de **Isaac Espada Labs**, estructurada en **3 zonas con fronteras de acceso estrictas**:
+
+1. **Cara Pública (`/`):**
+   - Escaparate comercial de **Isaac Espada Labs**.
+   - Servicio principal inicial: contratación gestionada de **La Churrería** (previa conversación y aprobación manual del owner).
+   - Espacio para presentar otros servicios y futuros productos nacidos del laboratorio.
+2. **Panel Privado de `Labs Brain` (`/brain/*` — solo Owner):**
+   - Centro de mando personal del "Yo Duplicado" 24/7, diseñado para operar desde escritorio o móvil sin necesidad de abrir el PC/IDE.
+   - Permite gestionar la **Memoria Viva** en 3 capas (activos/bloques semánticos, conexiones y lecciones aprendidas), monitorizar la salud y cola del motor, lanzar y revisar análisis bajo demanda de enlaces (Capa 2), consultar briefings/alertas del radar 24/7 (Capa 3) y aprobar en 1 clic propuestas/PRs despachados por `labs-brain` hacia `labs-web`, `la-churreria` o el propio `labs-brain`.
+3. **Portal de Clientes Gestionados (`/portal/*` — Capa 4, multi-tenant aislado):**
+   - Espacio privado donde cada cliente aprobado de **La Churrería** (incluidos proyectos propios tratados como clientes) ve únicamente su proyecto (PRD, hitos, seguimiento y aprobaciones).
+   - El cliente **nunca** accede al código ni al motor de La Churrería.
+
+---
+
+## 2. Mapa de Capas en `labs-web`
+
+| Capa | Nombre | Qué entrega en `labs-web` | Estado |
+| :--- | :--- | :--- | :--- |
+| **Capa 1** | **Cimientos, Memoria Viva y Shell** | Base Next.js desplegable en Vercel, landing pública v0 sobria de marca, `/login` privado, protección SSR de `/brain/*`, dashboard de salud del motor, visor de `brain_jobs` y gestor CRUD de **Activos y Bloques de Contexto Vivo** (con Modo Noche + Modo Día). | ✅ Completada y verificada E2E en `labs-dev` |
+| **Capa 2** | **Analizador Bajo Demanda (`/brain/inbox`)** | Bandeja para pegar URLs (TikTok, YouTube, web, GitHub, docs), ver progreso del análisis y revisar veredictos accionables filtrables por proyecto y recomendación. | ⏳ Planificada |
+| **Capa 3** | **Radar Autónomo (`/brain/radar`)** | Vista de briefing diario/semanal, feed de novedades filtradas por impacto real, gestión de fuentes (newsletters/RSS) y alertas críticas. | ⏳ Planificada |
+| **Capa 4** | **Escaparate Comercial y Portal (`/`, `/portal`)** | Web comercial completa de Isaac Espada Labs, solicitud cualificada para La Churrería (aprobación manual del owner) y portal multi-tenant `/portal` para seguimiento de PRD/hitos/aprobaciones del cliente. | ⏳ Planificada |
+| **Capa 5** | **Integración con Voz (`/brain/voice`)** | **5a (0 €):** Panel y logs del bot privado de Telegram con notas de voz. **5b:** Historial de llamadas telefónicas entrantes/salientes, transcripciones, umbrales de alertas críticas y horarios. | ⏳ Planificada |
+
+---
+
+## 3. Flujos de Negocio Canónicos
+
+### Flujo 1 — Acceso y Protección de Zonas (Capa 1)
+- Visitantes acceden a `/` sin autenticación.
+- `/brain/*` exige sesión válida de Supabase Auth con rol `owner`; usuarios no autenticados se redirigen a `/login`.
+- Registro público desactivado en Capa 1.
+
+### Flujo 2 — Panel de Control de Activos y Contexto Vivo (Capa 1)
+- Gestión dinámica del portfolio de activos en `/brain/assets` (crear, editar, archivar; sin proyectos hardcodeados).
+- Dentro de `/brain/assets/[slug]`, edición de ficha estratégica y bloques de contexto vivo (capacidades, skills, dolores actuales, roadmap, criterios de descarte).
+- En `/brain` y `/brain/jobs`, visualización de salud del motor `labs-brain` y disparo de job de prueba E2E.
+
+### Flujo 3 — Bandeja de Análisis de Enlaces (Capa 2)
+- Pegar URL + nota opcional -> envío a `labs-brain` -> seguimiento de estado y lectura de veredicto estructurado.
+
+### Flujo 4 — Revisión del Radar 24/7 (Capa 3)
+- Lectura del briefing diario, filtrado por activo impactado o criticidad, y acciones rápidas.
+
+### Flujo 5 — Contratación Gestionada y Portal Cliente (Capa 4)
+- Solicitud comercial -> aprobación manual del owner -> acceso aislado del cliente a su vista en `/portal`.
+
+---
+
+## 4. Criterio de "Done" para la Capa 1
+
+### Incluido en Capa 1
+- Proyecto inicializado, tipado estricto, `npm run check` limpio, compatible con `la-churreria/src/indexer.ts` (*dogfooding*) y desplegable en Vercel Hobby.
+- Landing pública v0 limpia con identidad propia web de Isaac Espada Labs.
+- Login privado y middleware SSR protegiendo `/brain/*`.
+- Shell de navegación de `/brain` con secciones activas (Dashboard, Activos, Jobs) y marcadores de próximas capas.
+- Gestor funcional de Activos y Bloques de Contexto Vivo conectado a Supabase / `labs-brain`.
+
+### Fuera de Capa 1
+- Pantallas funcionales de Inbox de URLs (Capa 2) y Radar (Capa 3).
+- Copywriting comercial definitivo y Portal de Clientes `/portal` (Capa 4).
+- Panel de telefonía/voz (Capa 5).
+
+---
+
+## 5. Decisiones Cerradas
+
+- [x] **Stack Frontend:** Aprobado (Next.js App Router + Tailwind CSS + shadcn/ui + `@supabase/ssr` + Zod).
+- [x] **Dogfooding y jerarquía del ecosistema:** `labs-web` adopta `.agents/context/`, `@tags` web y arquitectura AI-First para que `labs-brain` pueda evolucionarlo despachando comandas/PRs a través de `la-churreria` (sin abrir el PC/IDE), manteniendo una identidad visual 100% propia (independiente de Gordite). Ver visión global en `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md`.
+- [x] **Dominio y Vercel:** Arranque en Vercel Hobby (subdominio `.vercel.app`); al comprar dominio en Cloudflare se enlaza directamente, y al pasar a fase comercial (Capa 4) se evaluará Vercel Pro o Cloudflare Pages/Workers.

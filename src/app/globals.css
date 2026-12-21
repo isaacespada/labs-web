@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Modo Día — claro editorial limpio */
+  --bg: 210 20% 98%;
+  --surface: 0 0% 100%;
+  --surface-muted: 210 18% 94%;
+  --border: 214 18% 87%;
+  --fg: 222 28% 12%;
+  --fg-muted: 215 14% 43%;
+  --accent: 222 28% 12%;
+  --accent-fg: 0 0% 99%;
+}
+
+.dark {
+  /* Modo Noche — oscuro técnico minimalista */
+  --bg: 224 18% 7%;
+  --surface: 224 16% 10%;
+  --surface-muted: 224 14% 15%;
+  --border: 223 14% 20%;
+  --fg: 210 20% 96%;
+  --fg-muted: 215 12% 62%;
+  --accent: 210 20% 96%;
+  --accent-fg: 224 18% 7%;
+}
+
+html,
+body {
+  background-color: hsl(var(--bg));
+  color: hsl(var(--fg));
+}

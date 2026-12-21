@@ -1,0 +1,41 @@
+# Directrices de Gobernanza y Constitución de `labs-web`
+
+> **Constitución Técnica de Reglas Duras para Agentes de `labs-web` (Web Pública + Panel Privado `/brain` + Futuro Portal `/portal`).**
+> **Principio rector:** Código 100% mantenido y evolucionado por IA (*AI-First*) y preparado para operar con su propia instancia de **La Churrería**.
+> **Estado del proyecto:** Diseño inicial — Capa 1 en validación (sin código implementado todavía).
+
+---
+
+## 1. Validación Automática Estricta y Guardrails Mecánicos (Feedback Loop IA)
+- Tras cualquier cambio en `src/`, ejecutar el comando unificado de verificación (`npm run check`: `npx tsc --noEmit --noUnusedLocals` + ESLint con guardrails de arquitectura + `npm run build`) y validar **0 errores**.
+- **Guardrails forzados por ESLint/CI (no solo texto):** techo duro de **450 líneas por archivo**, prohibición de `any`/`as any`, prohibición de variables/imports muertos y bloqueo de imports de utilidades servidor (`src/lib/supabase/server.ts`) desde componentes `'use client'`.
+
+## 2. Empaquetado AI-First y Compatibilidad con La Churrería
+- **Rutas finas en `src/app/`:** Los archivos `page.tsx` bajo `src/app/` solo gestionan enrutado, comprobación de sesión/rol y carga inicial en servidor; delegan toda la interfaz al componente `<DominioPage />` en `src/components/<dominio>/`.
+- **Co-locación por dominio en `src/components/<dominio>/`:** Compatible 100% con el indexador (`src/indexer.ts`) y la poda automática de código muerto de `la-churreria`.
+- **Primitivos protegidos en `src/components/ui/`:** Componentes base canónicos (nunca podados por La Churrería).
+- **Techo de tamaño de archivo:** Objetivo **150–300 líneas**; techo duro **450 líneas** (por debajo del umbral de auto-escalado de 500 líneas de La Churrería).
+- **Frontera Server vs. Client explícita:** Solo marcar `'use client'` en componentes interactivos concretos; mantener layouts y carga inicial en Server Components.
+
+## 3. Seguridad y Fronteras de Acceso
+- **Cero secretos privilegiados:** Jamás usar `SUPABASE_SERVICE_ROLE_KEY` ni API keys de IA en `labs-web`.
+- **Protección SSR obligatoria:** Toda ruta bajo `/brain/*` (solo rol `owner`) y el futuro `/portal/*` (aislado por tenant) se valida en servidor antes de renderizar.
+- **Aislamiento de `la-churreria`:** `labs-web` nunca expone código fuente, prompts internos, repositorios ni credenciales de `la-churreria`.
+
+## 4. Indexación Semántica (`@tags` Obligatorios)
+- Todo componente reutilizable en `src/components/` incluye en sus primeras líneas el encabezado JSDoc `@tags` y usa los sufijos web reconocidos por `la-churreria/src/indexer.ts`:
+  ```typescript
+  /**
+   * @file AssetDetailCard.tsx
+   * @module brain-assets
+   * @tags @tag:ui:card @tag:flow:assets @tag:data:assets
+   * @summary Tarjeta resumen de un activo y su estado estratégico.
+   */
+  ```
+- Respetar los componentes canónicos documentados en `.agents/context/UI_PATTERNS.md`.
+
+## 5. Fuente Única de Verdad de Base de Datos
+- El esquema SQL se versiona exclusivamente en `labs-brain/supabase/migrations/`. `labs-web` consume tablas permitidas por RLS y la API autenticada de `labs-brain`.
+
+## 6. Router de Contexto
+- Antes de explorar el repositorio, consultar [.agents/context/INDEX.md](.agents/context/INDEX.md).

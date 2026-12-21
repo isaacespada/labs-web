@@ -1,0 +1,50 @@
+# 🎨 Patrones de Diseño y Componentes Canónicos — `labs-web` (UI_PATTERNS.md)
+
+> **Guía canónica AI-First de interfaz de usuario para `labs-web`.**
+> **Versión:** 0.2 (Identidad propia 100% web, independiente de Gordite, optimizada para el indexador de `la-churreria`).
+
+---
+
+## 1. Identidad Visual Propia (Modo Noche + Modo Día)
+
+`labs-web` tiene su propia identidad visual 100% web y no hereda el diseño de Gordite ni patrones de app móvil. Soporta **modo noche (oscuro técnico) y modo día (claro editorial)** desde el primer día mediante variables CSS de Tailwind/shadcn + `next-themes` con selector rápido en la interfaz. Se divide en dos superficies bajo una misma marca:
+
+1. **Cara Pública (`/`):** limpia, sobria y orientada a autoridad técnica (Isaac Espada Labs, servicio gestionado de La Churrería y futuros productos).
+2. **Panel Privado (`/brain/*`) y futuro Portal (`/portal/*`):** interfaz web operativa de alta claridad, diseñada para lectura rápida de activos, veredictos y radar.
+
+---
+
+## 2. Arquitectura UI AI-First + Compatibilidad con La Churrería
+
+Para maximizar la precisión de los agentes (Antigravity + instancia propia de La Churrería):
+
+1. **Rutas finas (`src/app/**/page.tsx`) -> Vistas en `src/components/<dominio>/*Page.tsx`:** evita mezclar lógica de enrutado Next.js con UI compleja y hace que cada pantalla sea localizable por `@tag:ui:screen` y `@tag:flow:*`.
+2. **Primitivos canónicos en `src/components/ui/`:** botones, modales, inputs, tablas y tarjetas base (shadcn/ui) viven aquí y nunca se duplican inline.
+3. **Sufijos web reconocidos por `la-churreria/src/indexer.ts`:**
+   - `*Page.tsx` -> Vistas/pantallas web (`@tag:ui:screen`).
+   - `*Modal.tsx` / `*Shell.tsx` -> Modales y shells de diálogo/layout (`@tag:ui:modal`).
+   - `*Sheet.tsx` -> Paneles laterales deslizables web, solo si se utilizan (`@tag:ui:bottom-sheet`).
+   - `*Card.tsx` -> Tarjetas de activo, job, veredicto o alerta (`@tag:ui:card`).
+   - `*Selector.tsx` / `*Dropdown.tsx` -> Selectores y filtros (`@tag:ui:dropdown`).
+   - `*Button.tsx` -> Botones/CTAs especializados (`@tag:ui:button`).
+   - `*Input.tsx` / `*Field.tsx` -> Campos de formulario (`@tag:ui:input`).
+   - `*Chart.tsx` -> Gráficas de consumo, actividad o métricas (`@tag:ui:chart`).
+   - Resto de componentes reutilizables -> `@tag:ui:component`.
+   - *(Evitar sufijos no mapeados como `*View.tsx`, `*Popup.tsx`, `*Dialog.tsx` o `*Drawer.tsx`.)*
+4. **Frontera Server/Client clara:** los `*Page.tsx` pueden recibir datos precargados por Server Component y delegar la interactividad a subcomponentes `'use client'` pequeños (< 300 líneas).
+
+---
+
+## 3. Reglas Base de Interacción Web
+
+1. **Estados explícitos:** toda operación asíncrona debe cubrir `loading`, `success`, `empty` y `error`.
+2. **Feedback inmediato:** deshabilitar acciones destructivas o duplicadas mientras están en curso.
+3. **Responsive web:** `/brain` optimizado para escritorio y usable desde navegador móvil.
+4. **Inventario vivo de componentes canónicos (Capa 1):**
+   - `src/components/ui/ThemeProvider.tsx` — Proveedor `next-themes` (Modo Noche / Modo Día).
+   - `src/components/ui/ThemeToggleButton.tsx` (`@tag:ui:button`) — Selector canónico de tema.
+   - `src/components/ui/ActionButton.tsx` (`@tag:ui:button`) — Botón con variantes (`primary`, `secondary`, `ghost`, `danger`) y estado `loading`.
+   - `src/components/ui/SurfaceCard.tsx` (`@tag:ui:card`) — Contenedor de superficie canónico.
+   - `src/components/ui/StatusBadge.tsx` (`@tag:ui:component`) — Insignia semántica (`neutral`, `success`, `warning`, `danger`, `info`).
+   - `src/components/ui/DialogModal.tsx` (`@tag:ui:modal`) — Envoltorio canónico de modal web.
+   - `src/components/shell/BrainShell.tsx` (`@tag:ui:modal`) — Navegación privada de `/brain/*`.
