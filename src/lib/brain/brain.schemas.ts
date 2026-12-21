@@ -256,8 +256,49 @@ export const memoryBackupSnapshotSchema = z.object({
     memoryEdges: z.number(),
     lessons: z.number(),
     evalCases: z.number(),
+    radarSources: z.number().optional(),
+    backlogItems: z.number().optional(),
   }),
   data: z.record(z.array(z.unknown())),
+});
+
+export const backlogKindSchema = z.enum([
+  'new_skill_venom',
+  'improve_asset',
+  'new_product_idea',
+  'security_hardening',
+  'research',
+]);
+
+export const backlogStatusSchema = z.enum([
+  'proposed',
+  'approved',
+  'in_progress',
+  'pr_ready',
+  'done',
+  'dismissed',
+]);
+
+export const backlogItemSchema = z.object({
+  id: z.string().uuid(),
+  asset_id: z.string().uuid().nullable(),
+  title: z.string(),
+  kind: backlogKindSchema,
+  status: backlogStatusSchema,
+  priority_score: z.number(),
+  effort_level: z.enum(['low', 'medium', 'high']),
+  summary_md: z.string(),
+  venom_spec_md: z.string(),
+  source_type: z.enum(['radar_item', 'url_analysis', 'manual']),
+  source_radar_item_id: z.string().uuid().nullable(),
+  source_analysis_id: z.string().uuid().nullable(),
+  source_url: z.string().nullable(),
+  pr_url: z.string().nullable(),
+  owner_notes: z.string(),
+  decided_at: z.string().nullable(),
+  completed_at: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
 });
 
 export type RadarSource = z.infer<typeof radarSourceSchema>;
@@ -266,3 +307,6 @@ export type RadarBriefing = z.infer<typeof radarBriefingSchema>;
 export type RadarRelevance = z.infer<typeof radarRelevanceSchema>;
 export type RadarRecommendedAction = z.infer<typeof radarActionSchema>;
 export type MemoryBackupSnapshot = z.infer<typeof memoryBackupSnapshotSchema>;
+export type BacklogItemKind = z.infer<typeof backlogKindSchema>;
+export type BacklogItemStatus = z.infer<typeof backlogStatusSchema>;
+export type BacklogItem = z.infer<typeof backlogItemSchema>;

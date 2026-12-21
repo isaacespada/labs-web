@@ -28,5 +28,5 @@
 
 ## 📌 Estado Actual
 
-- **Fase activa:** Capa 3 completada y verificada E2E en `labs-dev` (`/brain/radar` con briefings diarios, horario silencioso `20:30–08:30`, feed filtrado por relevancia con fechas y chapa `Profundizado`, promoción 1 clic al Inbox, CRUD de fuentes + simulador de newsletters, Cola de Jobs con auto-refresco en vivo 3s + duración + chapas de relevancia, y botón Backup Memoria JSON 0 € en `/brain`). Siguiente bloque planificado: Capa 3.5 (Backlog de Decisiones `/brain/backlog`).
+- **Fase activa:** Capa 3.5 completada y verificada E2E en `labs-dev` (`/brain/backlog` con 5 pestañas de estado, filtro por activo, creación manual, descarte con checkbox opcional a `brain_lessons`, generador/copiado de Comanda Venom 0 € + `pr_url`, y botones 1 clic `Pasar a Backlog` en `/brain/radar` y `/brain/inbox/[id]`). Siguiente bloque planificado: Capa 3.6 (Repos Git en Activos + Sincronizador `[AUTO-GIT]`).
 - **Regla de avance:** No implementar código de una capa hasta aprobar su diseño en `PRD.md` y `TECH_STACK.md`.

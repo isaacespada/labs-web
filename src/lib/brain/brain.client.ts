@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createBrowserSupabaseClient } from '../supabase/client';
 import {
   assetSchema,
+  backlogItemSchema,
   brainJobSchema,
   contextBlockSchema,
   contextPackSchema,
@@ -13,6 +14,9 @@ import {
   radarSourceSchema,
   urlAnalysisSchema,
   type Asset,
+  type BacklogItem,
+  type BacklogItemKind,
+  type BacklogItemStatus,
   type BrainJob,
   type BrainLesson,
   type ContextBlock,
@@ -318,5 +322,85 @@ export const brainApi = {
         method: 'POST',
         body: JSON.stringify(payload),
       },
+    ),
+
+  listBacklogItems: (opts?: {
+    status?: BacklogItemStatus;
+    assetId?: string;
+    limit?: number;
+  }): Promise<BacklogItem[]> => {
+    const params = new URLSearchParams();
+    params.set('limit', String(opts?.limit ?? 120));
+    if (opts?.status) params.set('status', opts.status);
+    if (opts?.assetId) params.set('assetId', opts.assetId);
+    return brainRequest(`/api/v1/backlog?${params.toString()}`, z.array(backlogItemSchema));
+  },
+
+  createBacklogItem: (payload: {
+    title: string;
+    asset_id?: string | null;
+    kind: BacklogItemKind;
+    priority_score: number;
+    effort_level: BacklogItem['effort_level'];
+    summary_md?: string;
+    source_url?: string | null;
+  }): Promise<BacklogItem> =>
+    brainRequest('/api/v1/backlog', backlogItemSchema, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  promoteAnalysisToBacklog: (
+    analysisId: string,
+  ): Promise<{ item: BacklogItem; alreadyExisted: boolean }> =>
+    brainRequest(
+      `/api/v1/backlog/from-analysis/${encodeURIComponent(analysisId)}`,
+      z.object({ item: backlogItemSchema, alreadyExisted: z.boolean() }),
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  promoteRadarToBacklog: (
+    radarItemId: string,
+  ): Promise<{ item: BacklogItem; alreadyExisted: boolean }> =>
+    brainRequest(
+      `/api/v1/backlog/from-radar/${encodeURIComponent(radarItemId)}`,
+      z.object({ item: backlogItemSchema, alreadyExisted: z.boolean() }),
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  updateBacklogItem: (
+    id: string,
+    payload: {
+      status?: BacklogItemStatus;
+      priority_score?: number;
+      effort_level?: BacklogItem['effort_level'];
+      summary_md?: string;
+      venom_spec_md?: string;
+      pr_url?: string | null;
+      owner_notes?: string;
+      save_as_lesson?: boolean;
+      lesson_title?: string;
+    },
+  ): Promise<{ item: BacklogItem; createdLessonId: string | null }> =>
+    brainRequest(
+      `/api/v1/backlog/${encodeURIComponent(id)}`,
+      z.object({
+        item: backlogItemSchema,
+        createdLessonId: z.string().uuid().nullable(),
+      }),
+      { method: 'PATCH', body: JSON.stringify(payload) },
+    ),
+
+  generateBacklogVenomSpec: (id: string): Promise<BacklogItem> =>
+    brainRequest(`/api/v1/backlog/${encodeURIComponent(id)}/generate-spec`, backlogItemSchema, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  deleteBacklogItem: (id: string): Promise<{ deleted: true; id: string }> =>
+    brainRequest(
+      `/api/v1/backlog/${encodeURIComponent(id)}`,
+      z.object({ deleted: z.literal(true), id: z.string() }),
+      { method: 'DELETE' },
     ),
 };

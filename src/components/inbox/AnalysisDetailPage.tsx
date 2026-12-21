@@ -9,6 +9,7 @@
 import {
   ArrowLeft,
   CheckCircle2,
+  ClipboardPlus,
   ExternalLink,
   Pencil,
   ShieldAlert,
@@ -34,6 +35,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
   const [showCorrectForm, setShowCorrectForm] = useState(false);
   const [correctedVerdict, setCorrectedVerdict] = useState<UrlVerdictCode>('DISCARD');
   const [correctionNote, setCorrectionNote] = useState('');
+  const [inBacklog, setInBacklog] = useState(false);
 
   const loadItem = useCallback(async () => {
     setLoading(true);
@@ -101,6 +103,24 @@ export function AnalysisDetailPage({ id }: { id: string }) {
       setNotice('Guardado como ⭐ Golden Eval en brain_eval_cases.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error guardando Golden Eval');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handlePromoteBacklog() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await brainApi.promoteAnalysisToBacklog(id);
+      setInBacklog(true);
+      setNotice(
+        res.alreadyExisted
+          ? 'Esta propuesta ya estaba en tu Backlog de Decisiones.'
+          : 'Pasado a tu Backlog de Decisiones (arista creada en Memoria Viva).',
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo pasar a Backlog');
     } finally {
       setBusy(false);
     }
@@ -305,6 +325,23 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                   <Star className="h-3.5 w-3.5" />
                   {item.promoted_to_eval_case_id ? 'En Golden Evals' : 'Golden Eval'}
                 </ActionButton>
+                {inBacklog ? (
+                  <Link
+                    href="/brain/backlog"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                  >
+                    ✓ En Backlog →
+                  </Link>
+                ) : (
+                  <ActionButton
+                    variant="primary"
+                    loading={busy}
+                    onClick={() => void handlePromoteBacklog()}
+                  >
+                    <ClipboardPlus className="h-3.5 w-3.5" />
+                    Pasar a Backlog
+                  </ActionButton>
+                )}
               </div>
 
               {showCorrectForm && (

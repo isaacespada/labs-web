@@ -52,3 +52,6 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/radar/RadarBadges.tsx` (`@tag:ui:component`) — Insignias de relevancia (`RadarRelevanceBadge`) y acción recomendada (`RadarActionBadge`).
    - `src/components/radar/RadarBriefingCard.tsx` (`@tag:ui:card`) — Tarjeta del briefing diario con selector de historial y disparo manual.
    - `src/components/radar/RadarSourcesCard.tsx` (`@tag:ui:card`) — Gestión CRUD de fuentes RSS/GitHub y simulador de newsletters.
+   - `src/components/backlog/BacklogBadges.tsx` (`@tag:ui:component`) — Insignias de estado y categoría del Backlog de Decisiones.
+   - `src/components/backlog/BacklogCreateModal.tsx` (`@tag:ui:modal`) — Modal de creación manual de propuesta en Backlog.
+   - `src/components/backlog/BacklogItemCard.tsx` (`@tag:ui:card`) — Tarjeta de decisión con transiciones, descarte con lección opcional y editor/generador de Comanda Venom.

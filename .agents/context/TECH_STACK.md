@@ -95,11 +95,16 @@ labs-web/
     │   │   ├── VerdictBadge.tsx
     │   │   ├── InboxListPage.tsx
     │   │   └── AnalysisDetailPage.tsx
-    │   └── radar/                # Capa 3: Radar Autónomo 24/7 + Fuentes + Briefings
-    │       ├── RadarBadges.tsx
-    │       ├── RadarBriefingCard.tsx
-    │       ├── RadarSourcesCard.tsx
-    │       └── RadarPage.tsx
+    │   ├── radar/                # Capa 3: Radar Autónomo 24/7 + Fuentes + Briefings
+    │   │   ├── RadarBadges.tsx
+    │   │   ├── RadarBriefingCard.tsx
+    │   │   ├── RadarSourcesCard.tsx
+    │   │   └── RadarPage.tsx
+    │   └── backlog/              # Capa 3.5: Bandeja de Decisiones + Comandas Venom
+    │       ├── BacklogBadges.tsx
+    │       ├── BacklogCreateModal.tsx
+    │       ├── BacklogItemCard.tsx
+    │       └── BacklogPage.tsx
     └── app/                      # Rutas Next.js ultra-finas (solo auth + carga SSR)
         ├── globals.css
         ├── layout.tsx
@@ -115,6 +120,8 @@ labs-web/
             │   └── [id]/page.tsx # Renderiza <AnalysisDetailPage />
             ├── radar/
             │   └── page.tsx      # Renderiza <RadarPage />
+            ├── backlog/
+            │   └── page.tsx      # Renderiza <BacklogPage />
             ├── assets/
             │   ├── page.tsx      # Renderiza <AssetsListPage />
             │   └── [slug]/page.tsx # Renderiza <AssetDetailPage />

@@ -58,7 +58,7 @@ export function BrainDashboardPage() {
       anchor.remove();
       URL.revokeObjectURL(url);
       setBackupFeedback(
-        `Backup descargado (${snapshot.counts.assets} activos, ${snapshot.counts.contextBlocks} bloques, ${snapshot.counts.lessons} lecciones, ${snapshot.counts.memoryEdges} enlaces).`,
+        `Backup descargado (${snapshot.counts.assets} activos, ${snapshot.counts.contextBlocks} bloques, ${snapshot.counts.lessons} lecciones, ${snapshot.counts.memoryEdges} enlaces${typeof snapshot.counts.backlogItems === 'number' ? `, ${snapshot.counts.backlogItems} tareas backlog` : ''}).`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo generar el backup');

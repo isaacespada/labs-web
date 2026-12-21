@@ -6,7 +6,16 @@
  */
 'use client';
 
-import { Bell, Clock, ExternalLink, Microscope, Radar, RefreshCw, XCircle } from 'lucide-react';
+import {
+  Bell,
+  ClipboardPlus,
+  Clock,
+  ExternalLink,
+  Microscope,
+  Radar,
+  RefreshCw,
+  XCircle,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -51,6 +60,7 @@ export function RadarPage() {
   const [watchingScan, setWatchingScan] = useState(false);
   const [generatingBriefing, setGeneratingBriefing] = useState(false);
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
+  const [backlogSentIds, setBacklogSentIds] = useState<Record<string, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,6 +148,24 @@ export function RadarPage() {
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo promover al Inbox');
+    } finally {
+      setBusyItemId(null);
+    }
+  }
+
+  async function handleSendToBacklog(itemId: string) {
+    setBusyItemId(itemId);
+    setError(null);
+    try {
+      const res = await brainApi.promoteRadarToBacklog(itemId);
+      setBacklogSentIds((prev) => ({ ...prev, [itemId]: true }));
+      setNotice(
+        res.alreadyExisted
+          ? 'Esta señal ya estaba en tu Backlog de Decisiones.'
+          : 'Señal añadida al Backlog de Decisiones (arista creada en Memoria Viva).',
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo pasar al Backlog');
     } finally {
       setBusyItemId(null);
     }
@@ -337,6 +365,24 @@ export function RadarPage() {
                             Profundizar en Inbox
                           </ActionButton>
                         )
+                      )}
+
+                      {backlogSentIds[item.id] ? (
+                        <Link
+                          href="/brain/backlog"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                        >
+                          ✓ En Backlog →
+                        </Link>
+                      ) : (
+                        <ActionButton
+                          variant="secondary"
+                          loading={busyItemId === item.id}
+                          onClick={() => void handleSendToBacklog(item.id)}
+                        >
+                          <ClipboardPlus className="h-3.5 w-3.5" />
+                          A Backlog
+                        </ActionButton>
                       )}
 
                       <ActionButton
