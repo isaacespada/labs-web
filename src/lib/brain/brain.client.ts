@@ -7,6 +7,10 @@ import {
   contextPackSchema,
   deepHealthSchema,
   lessonSchema,
+  memoryBackupSnapshotSchema,
+  radarBriefingSchema,
+  radarItemSchema,
+  radarSourceSchema,
   urlAnalysisSchema,
   type Asset,
   type BrainJob,
@@ -14,6 +18,11 @@ import {
   type ContextBlock,
   type ContextPack,
   type DeepHealth,
+  type MemoryBackupSnapshot,
+  type RadarBriefing,
+  type RadarItem,
+  type RadarRelevance,
+  type RadarSource,
   type UrlAnalysis,
   type UrlVerdictCode,
 } from './brain.schemas';
@@ -217,6 +226,97 @@ export const brainApi = {
       {
         method: 'POST',
         body: JSON.stringify(payload ?? {}),
+      },
+    ),
+
+  getMemoryBackupSnapshot: (): Promise<MemoryBackupSnapshot> =>
+    brainRequest('/api/v1/memory/backup-snapshot', memoryBackupSnapshotSchema),
+
+  listRadarSources: (): Promise<RadarSource[]> =>
+    brainRequest('/api/v1/radar/sources', z.array(radarSourceSchema)),
+
+  createRadarSource: (payload: {
+    name: string;
+    kind: RadarSource['kind'];
+    url_or_sender: string;
+    poll_interval_minutes?: number;
+    default_tags?: string[];
+  }): Promise<RadarSource> =>
+    brainRequest('/api/v1/radar/sources', radarSourceSchema, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateRadarSource: (
+    id: string,
+    payload: Partial<
+      Pick<RadarSource, 'name' | 'url_or_sender' | 'poll_interval_minutes' | 'is_active'>
+    >,
+  ): Promise<RadarSource> =>
+    brainRequest(`/api/v1/radar/sources/${encodeURIComponent(id)}`, radarSourceSchema, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteRadarSource: (id: string): Promise<{ deleted: true; id: string }> =>
+    brainRequest(
+      `/api/v1/radar/sources/${encodeURIComponent(id)}`,
+      z.object({ deleted: z.literal(true), id: z.string() }),
+      { method: 'DELETE' },
+    ),
+
+  pollRadarNow: (): Promise<{ enqueued: number }> =>
+    brainRequest('/api/v1/radar/poll-now', z.object({ enqueued: z.number() }), {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  listRadarItems: (opts?: {
+    relevance?: RadarRelevance;
+    includeNoise?: boolean;
+    limit?: number;
+  }): Promise<RadarItem[]> => {
+    const params = new URLSearchParams();
+    params.set('limit', String(opts?.limit ?? 40));
+    if (opts?.relevance) params.set('relevance', opts.relevance);
+    if (opts?.includeNoise) params.set('includeNoise', 'true');
+    return brainRequest(`/api/v1/radar/items?${params.toString()}`, z.array(radarItemSchema));
+  },
+
+  promoteRadarItem: (id: string): Promise<{ item: RadarItem; analysisId: string }> =>
+    brainRequest(
+      `/api/v1/radar/items/${encodeURIComponent(id)}/promote`,
+      z.object({ item: radarItemSchema, analysisId: z.string().uuid() }),
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  dismissRadarItem: (id: string): Promise<RadarItem> =>
+    brainRequest(`/api/v1/radar/items/${encodeURIComponent(id)}/dismiss`, radarItemSchema, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  listRadarBriefings: (): Promise<RadarBriefing[]> =>
+    brainRequest('/api/v1/radar/briefings', z.array(radarBriefingSchema)),
+
+  generateRadarBriefing: (): Promise<RadarBriefing> =>
+    brainRequest('/api/v1/radar/briefings/generate', radarBriefingSchema, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  simulateRadarEmail: (payload: {
+    from: string;
+    subject: string;
+    text: string;
+    url?: string;
+  }): Promise<{ deduplicated: boolean; item: RadarItem | null }> =>
+    brainRequest(
+      '/api/v1/radar/simulate-email',
+      z.object({ deduplicated: z.boolean(), item: radarItemSchema.nullable() }),
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
       },
     ),
 };

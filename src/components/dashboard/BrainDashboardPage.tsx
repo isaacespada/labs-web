@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { Activity, Cpu, Database, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Activity, Cpu, Database, Download, RefreshCw, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -18,6 +18,8 @@ import type { DeepHealth } from '@/lib/brain/brain.schemas';
 export function BrainDashboardPage() {
   const [health, setHealth] = useState<DeepHealth | null>(null);
   const [loading, setLoading] = useState(true);
+  const [backingUp, setBackingUp] = useState(false);
+  const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadHealth = useCallback(async () => {
@@ -37,6 +39,34 @@ export function BrainDashboardPage() {
     void loadHealth();
   }, [loadHealth]);
 
+  async function handleDownloadBackup() {
+    setBackingUp(true);
+    setBackupFeedback(null);
+    setError(null);
+    try {
+      const snapshot = await brainApi.getMemoryBackupSnapshot();
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `isakespadalabs-memory-backup-${dateStr}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setBackupFeedback(
+        `Backup descargado (${snapshot.counts.assets} activos, ${snapshot.counts.contextBlocks} bloques, ${snapshot.counts.lessons} lecciones, ${snapshot.counts.memoryEdges} enlaces).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo generar el backup');
+    } finally {
+      setBackingUp(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -47,11 +77,29 @@ export function BrainDashboardPage() {
             control de costes <code className="font-mono">Free-First</code>.
           </p>
         </div>
-        <ActionButton variant="secondary" loading={loading} onClick={() => void loadHealth()}>
-          <RefreshCw className="h-4 w-4" />
-          Actualizar
-        </ActionButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <ActionButton
+            variant="secondary"
+            loading={backingUp}
+            onClick={() => void handleDownloadBackup()}
+          >
+            <Download className="h-4 w-4" />
+            Backup Memoria (JSON)
+          </ActionButton>
+          <ActionButton variant="secondary" loading={loading} onClick={() => void loadHealth()}>
+            <RefreshCw className="h-4 w-4" />
+            Actualizar
+          </ActionButton>
+        </div>
       </div>
+
+      {backupFeedback && (
+        <SurfaceCard className="border-emerald-500/30 bg-emerald-500/5 py-3">
+          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            {backupFeedback}
+          </p>
+        </SurfaceCard>
+      )}
 
       {error && (
         <SurfaceCard className="border-red-500/30 bg-red-500/5">

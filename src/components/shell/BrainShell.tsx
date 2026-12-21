@@ -32,14 +32,12 @@ interface BrainShellProps {
 const activeNav = [
   { href: '/brain', label: 'Dashboard', icon: Activity },
   { href: '/brain/inbox', label: 'Inbox URLs', icon: Inbox },
+  { href: '/brain/radar', label: 'Radar 24/7', icon: Radar },
   { href: '/brain/assets', label: 'Activos y Memoria', icon: Database },
   { href: '/brain/jobs', label: 'Cola de Jobs', icon: ListChecks },
 ];
 
-const upcomingNav = [
-  { label: 'Radar 24/7', capa: 'Capa 3', icon: Radar },
-  { label: 'Voz / Telegram', capa: 'Capa 5', icon: Phone },
-];
+const upcomingNav = [{ label: 'Voz / Teléfono', capa: 'Capa 5', icon: Phone }];
 
 export function BrainShell({ ownerEmail, children }: BrainShellProps) {
   const pathname = usePathname();
@@ -139,6 +137,9 @@ export function BrainShell({ ownerEmail, children }: BrainShellProps) {
           <div className="flex items-center gap-2">
             <Link href="/brain/inbox" className="text-xs text-fg-muted hover:text-fg">
               Inbox
+            </Link>
+            <Link href="/brain/radar" className="text-xs text-fg-muted hover:text-fg">
+              Radar
             </Link>
             <Link href="/brain/assets" className="text-xs text-fg-muted hover:text-fg">
               Activos

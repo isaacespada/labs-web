@@ -179,3 +179,90 @@ export const urlAnalysisSchema = z.object({
 
 export type UrlVerdictCode = z.infer<typeof urlVerdictCodeSchema>;
 export type UrlAnalysis = z.infer<typeof urlAnalysisSchema>;
+
+export const radarSourceKindSchema = z.enum(['rss', 'github_releases', 'newsletter']);
+export const radarRelevanceSchema = z.enum(['critical', 'high', 'medium', 'noise']);
+export const radarActionSchema = z.enum([
+  'NEW_SKILL_VENOM',
+  'IMPROVE_EXISTING',
+  'NEW_PRODUCT_IDEA',
+  'WATCHLIST',
+  'IGNORE',
+]);
+
+export const radarSourceSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  kind: radarSourceKindSchema,
+  url_or_sender: z.string(),
+  poll_interval_minutes: z.number(),
+  default_tags: z.array(z.string()),
+  is_active: z.boolean(),
+  last_polled_at: z.string().nullable(),
+  last_error: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const radarItemSchema = z.object({
+  id: z.string().uuid(),
+  source_id: z.string().uuid().nullable(),
+  source_name: z.string(),
+  source_kind: radarSourceKindSchema,
+  canonical_url: z.string(),
+  content_hash: z.string(),
+  title: z.string(),
+  raw_excerpt: z.string(),
+  triage_status: z.enum(['pending', 'triaged', 'duplicate', 'dismissed', 'failed']),
+  duplicate_of_id: z.string().uuid().nullable(),
+  relevance: radarRelevanceSchema.nullable(),
+  relevance_score: z.number().nullable(),
+  recommended_action: radarActionSchema.nullable(),
+  matched_asset_slugs: z.array(z.string()),
+  summary_es: z.string(),
+  why_it_matters: z.string(),
+  llm_provider: z.string().nullable(),
+  llm_model: z.string().nullable(),
+  cost_usd: z.coerce.number(),
+  alerted_via_telegram_at: z.string().nullable(),
+  promoted_analysis_id: z.string().uuid().nullable(),
+  published_at: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const radarBriefingSchema = z.object({
+  id: z.string().uuid(),
+  period_start: z.string(),
+  period_end: z.string(),
+  title: z.string(),
+  summary_md: z.string(),
+  items_count: z.number(),
+  critical_count: z.number(),
+  high_count: z.number(),
+  llm_provider: z.string().nullable(),
+  llm_model: z.string().nullable(),
+  cost_usd: z.coerce.number(),
+  sent_via_telegram_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const memoryBackupSnapshotSchema = z.object({
+  exportedAt: z.string(),
+  schemaVersion: z.string(),
+  counts: z.object({
+    assets: z.number(),
+    contextBlocks: z.number(),
+    memoryEdges: z.number(),
+    lessons: z.number(),
+    evalCases: z.number(),
+  }),
+  data: z.record(z.array(z.unknown())),
+});
+
+export type RadarSource = z.infer<typeof radarSourceSchema>;
+export type RadarItem = z.infer<typeof radarItemSchema>;
+export type RadarBriefing = z.infer<typeof radarBriefingSchema>;
+export type RadarRelevance = z.infer<typeof radarRelevanceSchema>;
+export type RadarRecommendedAction = z.infer<typeof radarActionSchema>;
+export type MemoryBackupSnapshot = z.infer<typeof memoryBackupSnapshotSchema>;

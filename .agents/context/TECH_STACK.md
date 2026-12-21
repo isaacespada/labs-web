@@ -91,10 +91,15 @@ labs-web/
     │   │   └── AssetDetailPage.tsx
     │   ├── jobs/                 # Visor de cola brain_jobs + Ping E2E
     │   │   └── JobsListPage.tsx
-    │   └── inbox/                # Capa 2: Analizador de URLs + Abogado del Diablo
-    │       ├── VerdictBadge.tsx
-    │       ├── InboxListPage.tsx
-    │       └── AnalysisDetailPage.tsx
+    │   ├── inbox/                # Capa 2: Analizador de URLs + Abogado del Diablo
+    │   │   ├── VerdictBadge.tsx
+    │   │   ├── InboxListPage.tsx
+    │   │   └── AnalysisDetailPage.tsx
+    │   └── radar/                # Capa 3: Radar Autónomo 24/7 + Fuentes + Briefings
+    │       ├── RadarBadges.tsx
+    │       ├── RadarBriefingCard.tsx
+    │       ├── RadarSourcesCard.tsx
+    │       └── RadarPage.tsx
     └── app/                      # Rutas Next.js ultra-finas (solo auth + carga SSR)
         ├── globals.css
         ├── layout.tsx
@@ -108,6 +113,8 @@ labs-web/
             ├── inbox/
             │   ├── page.tsx      # Renderiza <InboxListPage />
             │   └── [id]/page.tsx # Renderiza <AnalysisDetailPage />
+            ├── radar/
+            │   └── page.tsx      # Renderiza <RadarPage />
             ├── assets/
             │   ├── page.tsx      # Renderiza <AssetsListPage />
             │   └── [slug]/page.tsx # Renderiza <AssetDetailPage />
