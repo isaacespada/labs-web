@@ -1,0 +1,99 @@
+import { z } from 'zod';
+import { brainRequest } from './brain.http';
+
+export const workingMemorySectionSchema = z.object({
+  id: z.string().uuid(),
+  section_key: z.string(),
+  title: z.string(),
+  content_md: z.string(),
+  is_permanent: z.boolean(),
+  expires_at: z.string().nullable(),
+  updated_by: z.enum(['owner', 'agent', 'sleep_observer']),
+  updated_at: z.string(),
+});
+
+export const pendingActionSchema = z.object({
+  id: z.string().uuid(),
+  conversation_id: z.string().uuid().nullable(),
+  channel: z.enum(['telegram', 'web', 'phone']),
+  tool_name: z.string(),
+  summary_es: z.string(),
+  args_json: z.record(z.unknown()),
+  estimated_cost_usd: z.coerce.number(),
+  risk_level: z.enum(['low', 'medium', 'high']),
+  status: z.enum(['pending', 'approved', 'rejected', 'executed', 'failed', 'expired']),
+  error_message: z.string().nullable(),
+  expires_at: z.string(),
+  created_at: z.string(),
+});
+
+export const episodicMemorySchema = z.object({
+  id: z.string().uuid(),
+  conversation_id: z.string().uuid().nullable(),
+  kind: z.enum(['observation', 'decision', 'preference', 'correction', 'episode_summary']),
+  importance: z.enum(['low', 'medium', 'high', 'critical']),
+  summary_md: z.string(),
+  tags: z.array(z.string()),
+  expires_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export type WorkingMemorySection = z.infer<typeof workingMemorySectionSchema>;
+export type PendingAction = z.infer<typeof pendingActionSchema>;
+export type EpisodicMemoryItem = z.infer<typeof episodicMemorySchema>;
+
+const approvalOutcomeSchema = z.object({
+  action: pendingActionSchema,
+  summaryMd: z.string(),
+  spokenSummary: z.string(),
+});
+
+export const livingBrainApi = {
+  listWorkingMemory: (): Promise<WorkingMemorySection[]> =>
+    brainRequest('/api/v1/living-brain/working-memory', z.array(workingMemorySectionSchema)),
+
+  saveWorkingMemory: (
+    sectionKey: string,
+    payload: { title: string; content_md: string; is_permanent: boolean },
+  ): Promise<WorkingMemorySection> =>
+    brainRequest(
+      `/api/v1/living-brain/working-memory/${encodeURIComponent(sectionKey)}`,
+      workingMemorySectionSchema,
+      { method: 'PUT', body: JSON.stringify(payload) },
+    ),
+
+  listPendingActions: (status: 'pending' | 'all' = 'pending'): Promise<PendingAction[]> =>
+    brainRequest(
+      `/api/v1/living-brain/pending-actions?status=${status}`,
+      z.array(pendingActionSchema),
+    ),
+
+  approveAction: (id: string) =>
+    brainRequest(
+      `/api/v1/living-brain/pending-actions/${encodeURIComponent(id)}/approve`,
+      approvalOutcomeSchema,
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  rejectAction: (id: string) =>
+    brainRequest(
+      `/api/v1/living-brain/pending-actions/${encodeURIComponent(id)}/reject`,
+      approvalOutcomeSchema,
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  listEpisodicMemory: (): Promise<EpisodicMemoryItem[]> =>
+    brainRequest('/api/v1/living-brain/episodic-memory', z.array(episodicMemorySchema)),
+
+  triggerReflect: (conversationId: string) =>
+    brainRequest(
+      `/api/v1/living-brain/reflect/${encodeURIComponent(conversationId)}`,
+      z.object({
+        observationsSaved: z.number(),
+        lessonSaved: z.boolean(),
+        prunedEpisodic: z.number(),
+        expiredActions: z.number(),
+      }),
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+};

@@ -25,12 +25,13 @@ import {
   type AssistantMessage,
   type SpanishVoicePreset,
 } from '@/lib/brain/assistant.client';
+import { LivingBrainPanel } from './LivingBrainPanel';
 import { VoiceSettingsBar } from './VoiceSettingsBar';
 
 const QUICK_PROMPTS = [
-  '¿Qué ha salido hoy crítico o alto en el radar?',
-  'Resume mi backlog abierto y qué debería priorizar.',
-  '¿Tengo solicitudes nuevas en el portal de clientes?',
+  '¿Cuánto llevamos gastado este mes en IA y qué modelos tenemos activos?',
+  'Resume mis activos, backlog abierto y qué debería priorizar hoy.',
+  '¿Qué reglas de negocio y preferencias tienes en tu memoria viva?',
   '/radar',
 ];
 
@@ -42,6 +43,7 @@ export function AssistantPage() {
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const loadConversations = useCallback(async (preferredId?: string) => {
@@ -110,6 +112,7 @@ export function AssistantPage() {
       const res = await assistantApi.sendWebMessage(text);
       setDraft('');
       await loadConversations(res.conversation.id);
+      setRefreshTick((n) => n + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error enviando mensaje a Labs Brain');
     } finally {
@@ -123,10 +126,11 @@ export function AssistantPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Asistente de Voz y Telegram</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Cerebro Vivo · Voz y Agente CTO</h1>
           <p className="mt-1 text-sm text-fg-muted">
-            Conversaciones persistentes con tu &ldquo;Yo Duplicado&rdquo; (Telegram Voz 0 € + Chat Web)
-            conectado en vivo a tu Radar, Backlog, Leads y Memoria Viva.
+            Agente multi-herramienta (Telegram + Web) con introspección real a 0 €, aprobaciones
+            Interrupt-and-Resume y Working Memory auto-evolutiva. Usa <code>/pro</code> para activar
+            modelos Pro en un turno concreto.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -154,6 +158,12 @@ export function AssistantPage() {
           {error}
         </div>
       )}
+
+      <LivingBrainPanel
+        activeConversationId={selectedId}
+        refreshSignal={refreshTick}
+        onActionExecuted={() => void loadConversations(selectedId ?? undefined)}
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Lista de sesiones */}
@@ -321,8 +331,27 @@ export function AssistantPage() {
                       <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
 
                       {actionType && (
-                        <div className="mt-2 rounded-lg border border-border/70 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-fg-muted">
-                          Acción ejecutada: <span className="text-fg">{actionType}</span>
+                        <div className="mt-2 space-y-1 rounded-lg border border-border/70 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-fg-muted">
+                          {actionType === 'living_agent_tools' &&
+                          Array.isArray(msg.action_taken?.tools) ? (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span>Herramientas:</span>
+                              {(msg.action_taken.tools as Array<{ toolName?: string }>).map(
+                                (t, idx) => (
+                                  <span
+                                    key={`${t.toolName ?? 'tool'}-${idx}`}
+                                    className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent"
+                                  >
+                                    {t.toolName}
+                                  </span>
+                                ),
+                              )}
+                            </div>
+                          ) : (
+                            <div>
+                              Acción ejecutada: <span className="text-fg">{actionType}</span>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
