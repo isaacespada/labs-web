@@ -6,17 +6,7 @@
  */
 'use client';
 
-import {
-  Bot,
-  MessageSquare,
-  Mic,
-  Plus,
-  RefreshCw,
-  Send,
-  Terminal,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { MessageSquare, Mic, Plus, RefreshCw, Reply, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
@@ -25,6 +15,7 @@ import {
   type AssistantMessage,
   type SpanishVoicePreset,
 } from '@/lib/brain/assistant.client';
+import { AssistantMessageBubble } from './AssistantMessageBubble';
 import { LivingBrainPanel } from './LivingBrainPanel';
 import { VoiceSettingsBar } from './VoiceSettingsBar';
 
@@ -41,6 +32,7 @@ export function AssistantPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [draft, setDraft] = useState('');
+  const [replyTarget, setReplyTarget] = useState<AssistantMessage | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
@@ -80,6 +72,7 @@ export function AssistantPage() {
 
   async function handleSelectConversation(id: string) {
     setSelectedId(id);
+    setReplyTarget(null);
     setError(null);
     try {
       const msgs = await assistantApi.listMessages(id);
@@ -95,6 +88,7 @@ export function AssistantPage() {
 
   async function handleNewWebSession() {
     setError(null);
+    setReplyTarget(null);
     try {
       const created = await assistantApi.resetWebConversation();
       await loadConversations(created.id);
@@ -103,18 +97,42 @@ export function AssistantPage() {
     }
   }
 
-  async function handleSend(textOverride?: string) {
+  async function handleSend(textOverride?: string, explicitReplyId?: string) {
     const text = (textOverride ?? draft).trim();
     if (!text || sending) return;
     setSending(true);
     setError(null);
     try {
-      const res = await assistantApi.sendWebMessage(text);
+      const replyId = explicitReplyId ?? replyTarget?.id;
+      const res = await assistantApi.sendWebMessage(text, replyId);
       setDraft('');
+      setReplyTarget(null);
       await loadConversations(res.conversation.id);
       setRefreshTick((n) => n + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error enviando mensaje a Labs Brain');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleSelectOption(messageId: string, index: number, legacyPrompt?: string) {
+    if (sending) return;
+    if (legacyPrompt) {
+      await handleSend(legacyPrompt, messageId);
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      const res = await assistantApi.selectMessageOption(messageId, index);
+      setReplyTarget(null);
+      const convId =
+        res.kind === 'follow_up_turn' ? res.turn.conversation.id : res.conversationId;
+      await loadConversations(convId);
+      setRefreshTick((n) => n + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo ejecutar la opción seleccionada');
     } finally {
       setSending(false);
     }
@@ -128,9 +146,9 @@ export function AssistantPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Cerebro Vivo · Voz y Agente CTO</h1>
           <p className="mt-1 text-sm text-fg-muted">
-            Agente multi-herramienta (Telegram + Web) con introspección real a 0 €, aprobaciones
-            Interrupt-and-Resume y Working Memory auto-evolutiva. Usa <code>/pro</code> para activar
-            modelos Pro en un turno concreto.
+            Agente multi-herramienta (Telegram + Web) con introspección real a 0 €, decisiones
+            dinámicas y Working Memory auto-evolutiva. Usa <code>/pro</code> para activar modelos
+            Pro en un turno concreto.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -166,7 +184,6 @@ export function AssistantPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Lista de sesiones */}
         <aside className="space-y-2 lg:col-span-4">
           <div className="rounded-xl border border-border bg-surface p-3">
             <div className="mb-2 flex items-center justify-between px-1">
@@ -237,7 +254,6 @@ export function AssistantPage() {
           </div>
         </aside>
 
-        {/* Hilo de mensajes + Chat Web */}
         <section className="flex flex-col rounded-xl border border-border bg-surface lg:col-span-8">
           {selectedConv && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
@@ -264,130 +280,39 @@ export function AssistantPage() {
                 Envía un mensaje abajo o mándale una nota de voz a tu bot de Telegram para empezar.
               </div>
             ) : (
-              messages.map((msg) => {
-                const isUser = msg.role === 'user';
-                const actionType =
-                  msg.action_taken && typeof msg.action_taken.type === 'string'
-                    ? msg.action_taken.type
-                    : null;
-
-                return (
-                  <div
-                    key={msg.id}
-                    className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
-                  >
-                    <div
-                      className={`max-w-[85%] rounded-xl border p-3.5 text-sm ${
-                        isUser
-                          ? 'border-accent/40 bg-accent/10 text-fg'
-                          : 'border-border bg-bg text-fg'
-                      }`}
-                    >
-                      <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[11px] text-fg-muted">
-                        <span className="inline-flex items-center gap-1 font-semibold text-fg">
-                          {isUser ? (
-                            msg.input_modality === 'voice' ? (
-                              <>
-                                <Mic className="h-3 w-3 text-accent" />
-                                Isaac (Voz
-                                {msg.audio_duration_sec ? ` · ${msg.audio_duration_sec}s` : ''})
-                              </>
-                            ) : msg.input_modality === 'command' ? (
-                              <>
-                                <Terminal className="h-3 w-3" />
-                                Comando
-                              </>
-                            ) : (
-                              'Isaac'
-                            )
-                          ) : (
-                            <>
-                              <Bot className="h-3 w-3 text-accent" />
-                              Labs Brain
-                            </>
-                          )}
-                        </span>
-                        <span>{new Date(msg.created_at).toLocaleTimeString('es-ES')}</span>
-                        {!isUser && msg.voice_reply_sent && (
-                          <span className="inline-flex items-center gap-1 rounded bg-success/15 px-1.5 py-0.5 text-[10px] font-medium text-success">
-                            <Volume2 className="h-3 w-3" /> Audio enviado
-                          </span>
-                        )}
-                        {!isUser && !msg.voice_reply_sent && selectedConv?.channel === 'telegram' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-fg-muted">
-                            <VolumeX className="h-3 w-3" /> Texto
-                          </span>
-                        )}
-                        {!isUser && msg.llm_model && (
-                          <span className="font-mono text-[10px]">{msg.llm_model}</span>
-                        )}
-                        {!isUser && msg.latency_ms !== null && (
-                          <span className="font-mono text-[10px]">
-                            {(msg.latency_ms / 1000).toFixed(1)}s
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
-
-                      {actionType && (
-                        <div className="mt-2 space-y-2 rounded-lg border border-border/70 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-fg-muted">
-                          {actionType === 'living_agent_tools' &&
-                          Array.isArray(msg.action_taken?.tools) ? (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span>Herramientas:</span>
-                              {(msg.action_taken.tools as Array<{ toolName?: string }>).map(
-                                (t, idx) => (
-                                  <span
-                                    key={`${t.toolName ?? 'tool'}-${idx}`}
-                                    className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent"
-                                  >
-                                    {t.toolName}
-                                  </span>
-                                ),
-                              )}
-                            </div>
-                          ) : (
-                            <div>
-                              Acción ejecutada: <span className="text-fg">{actionType}</span>
-                            </div>
-                          )}
-
-                          {!isUser &&
-                            Array.isArray(msg.action_taken?.quickButtons) &&
-                            (msg.action_taken.quickButtons as Array<{ label?: string; prompt?: string }>)
-                              .length > 0 && (
-                              <div className="flex flex-wrap gap-1.5 pt-1 font-sans">
-                                {(
-                                  msg.action_taken.quickButtons as Array<{
-                                    label?: string;
-                                    prompt?: string;
-                                  }>
-                                ).map((btn, idx) =>
-                                  btn.label && btn.prompt ? (
-                                    <button
-                                      key={`${msg.id}-qb-${idx}`}
-                                      type="button"
-                                      disabled={sending}
-                                      onClick={() => void handleSend(btn.prompt)}
-                                      className="rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-medium text-fg transition hover:bg-accent hover:text-accent-fg disabled:opacity-50"
-                                    >
-                                      {btn.label}
-                                    </button>
-                                  ) : null,
-                                )}
-                              </div>
-                            )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
+              messages.map((msg) => (
+                <AssistantMessageBubble
+                  key={msg.id}
+                  message={msg}
+                  channel={selectedConv?.channel ?? null}
+                  sending={sending}
+                  onReply={setReplyTarget}
+                  onSelectOption={(mId, idx, legacy) => void handleSelectOption(mId, idx, legacy)}
+                />
+              ))
             )}
           </div>
 
           <div className="border-t border-border p-4">
+            {replyTarget && (
+              <div className="mb-2.5 flex items-start justify-between gap-2 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-xs">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-1 font-semibold text-accent">
+                    <Reply className="h-3 w-3" />
+                    Respondiendo a Labs Brain:
+                  </div>
+                  <div className="truncate text-fg-muted">{replyTarget.content.slice(0, 140)}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReplyTarget(null)}
+                  className="rounded p-1 text-fg-muted hover:bg-surface hover:text-fg"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
             <div className="mb-2.5 flex flex-wrap gap-1.5">
               {QUICK_PROMPTS.map((q) => (
                 <button
@@ -414,7 +339,11 @@ export function AssistantPage() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 disabled={sending}
-                placeholder="Pregúntale a Labs Brain sobre tu Radar, Backlog, Leads o pide apuntar una tarea..."
+                placeholder={
+                  replyTarget
+                    ? 'Pregunta una duda, pide un ajuste o confirma sobre ese mensaje...'
+                    : 'Pregúntale a Labs Brain sobre tu Radar, Backlog, Leads o pide apuntar una tarea...'
+                }
                 className="flex-1 rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm outline-none focus:border-accent"
               />
               <button

@@ -51,9 +51,27 @@ export const assistantTurnResponseSchema = z.object({
   actionTaken: z.record(z.unknown()).nullable(),
 });
 
+export const optionSelectionResponseSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('action_result'),
+    optionLabel: z.string(),
+    decision: z.enum(['approve', 'reject']),
+    actionId: z.string().nullable(),
+    conversationId: z.string().uuid(),
+    summaryMd: z.string(),
+    spokenSummary: z.string(),
+  }),
+  z.object({
+    kind: z.literal('follow_up_turn'),
+    optionLabel: z.string(),
+    turn: assistantTurnResponseSchema,
+  }),
+]);
+
 export type SpanishVoicePreset = z.infer<typeof spanishVoicePresetSchema>;
 export type AssistantConversation = z.infer<typeof assistantConversationSchema>;
 export type AssistantMessage = z.infer<typeof assistantMessageSchema>;
+export type OptionSelectionResponse = z.infer<typeof optionSelectionResponseSchema>;
 export type AssistantVoiceMode = AssistantConversation['reply_voice_mode'];
 export type AssistantVoiceRate = '-10%' | '+0%' | '+10%' | '+20%';
 
@@ -116,9 +134,24 @@ export const assistantApi = {
       body: JSON.stringify({ channel: 'web', external_chat_id: 'owner-web' }),
     }),
 
-  sendWebMessage: (message: string) =>
+  sendWebMessage: (message: string, replyToMessageId?: string) =>
     brainRequest('/api/v1/assistant/messages', assistantTurnResponseSchema, {
       method: 'POST',
-      body: JSON.stringify({ message, channel: 'web', external_chat_id: 'owner-web' }),
+      body: JSON.stringify({
+        message,
+        channel: 'web',
+        external_chat_id: 'owner-web',
+        ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
+      }),
     }),
+
+  selectMessageOption: (messageId: string, index: number) =>
+    brainRequest(
+      `/api/v1/assistant/messages/${encodeURIComponent(messageId)}/options/${index}`,
+      optionSelectionResponseSchema,
+      {
+        method: 'POST',
+        body: JSON.stringify({ channel: 'web', external_chat_id: 'owner-web' }),
+      },
+    ),
 };
