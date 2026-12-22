@@ -74,9 +74,7 @@ export function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-border/80 bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4">
           <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight sm:gap-2.5">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <EspadaWorksLogo className="h-5 w-5" />
-            </span>
+            <EspadaWorksLogo className="h-8 w-8" />
             <span className="text-sm sm:text-base">EspadaWorks</span>
           </Link>
 

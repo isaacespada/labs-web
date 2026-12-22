@@ -31,6 +31,7 @@ RUN apk add --no-cache curl \
   && addgroup -S nodejs \
   && adduser -S nextjs -G nodejs
 
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 

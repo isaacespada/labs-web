@@ -35,9 +35,7 @@ export function PortalShell({ userEmail, role, children }: PortalShellProps) {
       <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5">
           <Link href="/portal" className="flex items-center gap-2.5 font-semibold">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <EspadaWorksLogo className="h-5 w-5" />
-            </span>
+            <EspadaWorksLogo className="h-8 w-8" />
             <div className="leading-tight">
               <div className="text-sm">Venom · Panel de Control</div>
               <div className="font-mono text-[11px] text-fg-muted">EspadaWorks</div>

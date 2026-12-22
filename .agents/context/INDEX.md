@@ -28,5 +28,5 @@
 
 ## 📌 Estado Actual
 
-- **Fase activa:** **PRODUCCIÓN 24/7 EN VIVO — EspadaWorks (`https://espadaworks.com`)** con emblema vectorial propio cerebro+espada (`EspadaWorksLogo.tsx` + `src/app/icon.svg`), desplegado en **Hetzner `CX33` (`x86_64`) + Coolify (`https://coolify.espadaworks.com`) + Cloudflare** conectado a `https://api.espadaworks.com` y Supabase `espadaworks-prod` (`suufjzkprktppijyofwe`). Estado completo y checklist final en `../labs-brain/docs/DEPLOY_PRODUCTION.md`.
+- **Fase activa:** **PRODUCCIÓN 24/7 EN VIVO — EspadaWorks (`https://espadaworks.com`)** con emblema oficial en alta resolución cerebro+espada (`/public/brand/espadaworks-avatar-{dark,light}.jpg`, `src/app/icon.jpg`, OpenGraph y responsive móvil), desplegado en **Hetzner `CX33` (`x86_64`) + Coolify (`https://coolify.espadaworks.com`) + Cloudflare** conectado a `https://api.espadaworks.com` y Supabase `espadaworks-prod` (`suufjzkprktppijyofwe`). Estado completo y checklist final en `../labs-brain/docs/DEPLOY_PRODUCTION.md`.
 - **Regla de avance:** No implementar código de una capa o despliegue hasta aprobar su diseño.
