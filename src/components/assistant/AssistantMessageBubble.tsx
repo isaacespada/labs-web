@@ -51,6 +51,16 @@ function parseMessageOptions(actionTaken: Record<string, unknown> | null): Displ
   return [];
 }
 
+function formatWebMessageContent(content: string, isUser: boolean): string {
+  if (isUser || !/<(?:b|i|code|pre|a\s)/i.test(content)) return content;
+  return content
+    .replace(/<a\s+href="([^"]+)"[^>]*>([^<]+)<\/a>/gi, '$2 ($1)')
+    .replace(/<\/?(?:b|i|code|pre)>/gi, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
 interface AssistantMessageBubbleProps {
   message: AssistantMessage;
   channel: 'telegram' | 'web' | 'phone' | null;
@@ -144,7 +154,9 @@ export function AssistantMessageBubble({
           )}
         </div>
 
-        <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+        <div className="whitespace-pre-wrap leading-relaxed">
+          {formatWebMessageContent(msg.content, isUser)}
+        </div>
 
         {(actionType || options.length > 0) && (
           <div className="mt-2 space-y-2 rounded-lg border border-border/70 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-fg-muted">
