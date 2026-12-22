@@ -6,7 +6,17 @@
  */
 'use client';
 
-import { Eye, EyeOff, Globe, Lock, Palette, Save, Trash2, Wrench } from 'lucide-react';
+import {
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Globe,
+  Lock,
+  Palette,
+  Save,
+  Trash2,
+  Wrench,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -18,6 +28,7 @@ import {
   type PresalesProposal,
 } from '@/lib/brain/presales.client';
 import { MockupPreviewFrame } from './MockupPreviewFrame';
+import { PresalesShareBar } from './PresalesShareBar';
 
 interface PresalesProposalEditorProps {
   proposal: PresalesProposal;
@@ -56,6 +67,7 @@ export function PresalesProposalEditor({
   const [applyingHotfix, setApplyingHotfix] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [togglingShare, setTogglingShare] = useState(false);
 
   useEffect(() => {
     setTitle(proposal.title);
@@ -157,6 +169,23 @@ export function PresalesProposalEditor({
     }
   }
 
+  async function handleToggleShare(enabled: boolean) {
+    setTogglingShare(true);
+    try {
+      const updated = await presalesApi.toggleShareLink(proposal.id, enabled);
+      onUpdated(
+        updated,
+        enabled
+          ? 'Enlace compartible activado (listo para enviar por WhatsApp sin login).'
+          : 'Enlace compartible revocado.',
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'No se pudo actualizar el enlace compartible');
+    } finally {
+      setTogglingShare(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <SurfaceCard className="space-y-4">
@@ -172,6 +201,17 @@ export function PresalesProposalEditor({
               )}
             </div>
             <p className="mt-1 text-xs text-fg-muted">Solicitud: {leadLabel}</p>
+            {proposal.source_website_url && (
+              <a
+                href={proposal.source_website_url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-flex items-center gap-1 text-xs text-accent underline underline-offset-4"
+              >
+                Web original: {proposal.source_website_url}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -202,6 +242,12 @@ export function PresalesProposalEditor({
             </button>
           </div>
         </div>
+
+        <PresalesShareBar
+          shareToken={proposal.share_token}
+          loading={togglingShare}
+          onToggleShare={(enabled) => void handleToggleShare(enabled)}
+        />
 
         {/* Título, complejidad y semanas */}
         <div className="grid gap-3 sm:grid-cols-12">

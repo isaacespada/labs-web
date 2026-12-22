@@ -7,7 +7,17 @@
 'use client';
 
 import { Maximize2, Monitor, Smartphone, X } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+
+const IFRAME_NAV_GUARD = `<script>(function(){if(window.__labsNavGuard)return;window.__labsNavGuard=true;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;e.preventDefault();var h=a.getAttribute('href')||'';if(h.length>1&&h.charAt(0)==='#'){var el=document.getElementById(h.slice(1));if(el)el.scrollIntoView({behavior:'smooth'});}},true);document.addEventListener('submit',function(e){e.preventDefault();},true);})();</script>`;
+
+function injectNavGuard(rawHtml: string): string {
+  if (rawHtml.includes('__labsNavGuard')) return rawHtml;
+  if (/<\/head>/i.test(rawHtml)) {
+    return rawHtml.replace(/<\/head>/i, `${IFRAME_NAV_GUARD}</head>`);
+  }
+  return `${IFRAME_NAV_GUARD}${rawHtml}`;
+}
 
 interface MockupPreviewFrameProps {
   html: string;
@@ -17,8 +27,9 @@ interface MockupPreviewFrameProps {
 export function MockupPreviewFrame({ html, title }: MockupPreviewFrameProps) {
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [fullscreen, setFullscreen] = useState(false);
+  const guardedHtml = useMemo(() => (html.trim() ? injectNavGuard(html) : ''), [html]);
 
-  if (!html.trim()) {
+  if (!guardedHtml) {
     return null;
   }
 
@@ -73,7 +84,7 @@ export function MockupPreviewFrame({ html, title }: MockupPreviewFrameProps) {
         <div className="overflow-x-auto rounded-xl bg-surface-muted/50 p-2">
           <iframe
             title={title || 'Maqueta visual de Isakespada Labs'}
-            srcDoc={html}
+            srcDoc={guardedHtml}
             sandbox="allow-scripts"
             referrerPolicy="no-referrer"
             className={frameClass}
@@ -98,7 +109,7 @@ export function MockupPreviewFrame({ html, title }: MockupPreviewFrameProps) {
           </div>
           <iframe
             title={title || 'Maqueta visual pantalla completa'}
-            srcDoc={html}
+            srcDoc={guardedHtml}
             sandbox="allow-scripts"
             referrerPolicy="no-referrer"
             className="h-full w-full flex-1 rounded-xl border border-white/15 bg-white"

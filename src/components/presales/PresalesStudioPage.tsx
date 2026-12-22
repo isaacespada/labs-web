@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { RefreshCw, ShieldAlert, Sparkles, Upload } from 'lucide-react';
+import { Globe, RefreshCw, ShieldAlert, Sparkles, Upload } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -27,9 +27,13 @@ export function PresalesStudioPage() {
 
   const [leads, setLeads] = useState<ClientLead[]>([]);
   const [proposals, setProposals] = useState<PresalesProposal[]>([]);
+  const [sourceMode, setSourceMode] = useState<'url' | 'lead'>(initialLeadId ? 'lead' : 'url');
   const [selectedLeadId, setSelectedLeadId] = useState(initialLeadId);
   const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
 
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [urlOwnerNote, setUrlOwnerNote] = useState('');
+  const [autoGenerateMockup, setAutoGenerateMockup] = useState(true);
   const [briefMd, setBriefMd] = useState('');
   const [currency, setCurrency] = useState<PresalesCurrency>('EUR');
   const [confidentialMode, setConfidentialMode] = useState(false);
@@ -126,6 +130,38 @@ export function PresalesStudioPage() {
     }
   }
 
+  async function handleGenerateFromUrl(e: FormEvent) {
+    e.preventDefault();
+    if (!websiteUrl.trim()) return;
+    setGenerating(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await presalesApi.generateFromUrl({
+        website_url: websiteUrl.trim(),
+        owner_note: urlOwnerNote.trim(),
+        budget_currency: currency,
+        confidential_mode: confidentialMode,
+        auto_generate_mockup: autoGenerateMockup,
+      });
+      setLeads((prev) => [res.lead, ...prev]);
+      setProposals((prev) => [res.proposal, ...prev]);
+      setSelectedLeadId(res.lead.id);
+      setSelectedProposalId(res.proposal.id);
+      setWebsiteUrl('');
+      setUrlOwnerNote('');
+      setNotice(
+        res.mockupWarning
+          ? `Web analizada (${res.extractionQuality}) y estimación creada. Aviso maqueta: ${res.mockupWarning}`
+          : `Web analizada (${res.extractionQuality}), estimación y maqueta rediseñada listas.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo analizar la URL');
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   const selectedProposal = proposals.find((p) => p.id === selectedProposalId) ?? null;
   const leadMap = new Map(leads.map((l) => [l.id, l]));
 
@@ -160,8 +196,91 @@ export function PresalesStudioPage() {
         {/* Columna izquierda: generador + listado de propuestas */}
         <aside className="space-y-4 lg:col-span-4">
           <SurfaceCard className="space-y-3">
-            <h2 className="text-sm font-semibold">Nueva estimación IA</h2>
-            {leads.length === 0 ? (
+            <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-bg p-1">
+              <button
+                type="button"
+                onClick={() => setSourceMode('url')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                  sourceMode === 'url'
+                    ? 'bg-accent text-accent-fg'
+                    : 'text-fg-muted hover:text-fg'
+                }`}
+              >
+                <Globe className="h-3.5 w-3.5" />
+                Desde URL
+              </button>
+              <button
+                type="button"
+                onClick={() => setSourceMode('lead')}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                  sourceMode === 'lead'
+                    ? 'bg-accent text-accent-fg'
+                    : 'text-fg-muted hover:text-fg'
+                }`}
+              >
+                Desde solicitud
+              </button>
+            </div>
+
+            {sourceMode === 'url' ? (
+              <form onSubmit={(e) => void handleGenerateFromUrl(e)} className="space-y-3">
+                <p className="text-[11px] leading-relaxed text-fg-muted">
+                  Pega la web actual de cualquier negocio (ej. una cerería, clínica o tienda) para
+                  auditarla y generar una propuesta de rediseño + maqueta mejorada con su marca real.
+                </p>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-fg-muted">
+                    URL de la web actual *
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    placeholder="https://negocioejemplo.es"
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-fg-muted">
+                    Contexto comercial opcional
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Ej. Cerería artesanal en mi edificio, su web actual es de 2005 y queremos proponer venta online de velas y encargos para cofradías..."
+                    value={urlOwnerNote}
+                    onChange={(e) => setUrlOwnerNote(e.target.value)}
+                    className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] text-fg-muted">Divisa rango</label>
+                    <select
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value as PresalesCurrency)}
+                      className="w-full rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="EUR">EUR (€)</option>
+                      <option value="USD">USD ($)</option>
+                    </select>
+                  </div>
+                  <label className="flex cursor-pointer items-center gap-1.5 pt-4 text-[11px] text-fg-muted">
+                    <input
+                      type="checkbox"
+                      checked={autoGenerateMockup}
+                      onChange={(e) => setAutoGenerateMockup(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded accent-accent"
+                    />
+                    <span>Crear maqueta ya</span>
+                  </label>
+                </div>
+                <ActionButton type="submit" loading={generating} className="w-full">
+                  <Sparkles className="h-4 w-4" />
+                  {generating ? 'Analizando y diseñando...' : 'Auditar web y crear maqueta (0 €)'}
+                </ActionButton>
+              </form>
+            ) : leads.length === 0 ? (
               <p className="text-xs text-fg-muted">
                 No hay solicitudes comerciales todavía. Cuando llegue una solicitud en `/`, podrás
                 generar aquí su propuesta.

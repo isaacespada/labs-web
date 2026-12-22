@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { brainRequest } from './brain.http';
+import { brainRequest, getBrainBaseUrl } from './brain.http';
+import { clientLeadSchema, type ClientLead } from './brain.schemas';
 
 export const presalesStatusSchema = z.enum(['draft', 'published', 'archived']);
 export const presalesComplexitySchema = z.enum(['S', 'M', 'L', 'XL']);
@@ -12,6 +13,8 @@ export const presalesProposalSchema = z.object({
   status: presalesStatusSchema,
   confidential_mode: z.boolean(),
   source_brief_md: z.string(),
+  source_website_url: z.string().nullable().default(null),
+  share_token: z.string().nullable().default(null),
   complexity: presalesComplexitySchema,
   estimated_weeks_min: z.number(),
   estimated_weeks_max: z.number(),
@@ -35,7 +38,8 @@ export const clientPresalesProposalSchema = z.object({
   id: z.string().uuid(),
   lead_id: z.string().uuid(),
   title: z.string(),
-  status: z.literal('published'),
+  status: presalesStatusSchema,
+  source_website_url: z.string().nullable().default(null),
   complexity: presalesComplexitySchema,
   estimated_weeks_min: z.number(),
   estimated_weeks_max: z.number(),
@@ -75,6 +79,58 @@ export const presalesApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  generateFromUrl: (payload: {
+    website_url: string;
+    owner_note: string;
+    budget_currency: PresalesCurrency;
+    confidential_mode: boolean;
+    auto_generate_mockup: boolean;
+  }): Promise<{
+    lead: ClientLead;
+    proposal: PresalesProposal;
+    extractionQuality: string;
+    mockupWarning?: string;
+  }> =>
+    brainRequest(
+      '/api/v1/presales/admin/proposals/from-url',
+      z.object({
+        lead: clientLeadSchema,
+        proposal: presalesProposalSchema,
+        extractionQuality: z.string(),
+        mockupWarning: z.string().optional(),
+      }),
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  toggleShareLink: (proposalId: string, enabled: boolean): Promise<PresalesProposal> =>
+    brainRequest(
+      `/api/v1/presales/admin/proposals/${encodeURIComponent(proposalId)}/share`,
+      presalesProposalSchema,
+      {
+        method: 'POST',
+        body: JSON.stringify({ enabled }),
+      },
+    ),
+
+  fetchPublicPreview: async (token: string): Promise<ClientPresalesProposal> => {
+    const res = await fetch(
+      `${getBrainBaseUrl()}/api/v1/presales/preview/${encodeURIComponent(token)}`,
+      { cache: 'no-store' },
+    );
+    const envelope = (await res.json()) as {
+      ok: boolean;
+      data?: unknown;
+      error?: { message?: string };
+    };
+    if (!res.ok || !envelope.ok) {
+      throw new Error(envelope.error?.message ?? 'Presentación no disponible o revocada.');
+    }
+    return clientPresalesProposalSchema.parse(envelope.data);
+  },
 
   generateMockup: (proposalId: string, designInstructions?: string): Promise<PresalesProposal> =>
     brainRequest(
