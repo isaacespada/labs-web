@@ -54,7 +54,12 @@ export const livingBrainApi = {
 
   saveWorkingMemory: (
     sectionKey: string,
-    payload: { title: string; content_md: string; is_permanent: boolean },
+    payload: {
+      title: string;
+      content_md: string;
+      is_permanent: boolean;
+      expires_days?: number | null;
+    },
   ): Promise<WorkingMemorySection> =>
     brainRequest(
       `/api/v1/living-brain/working-memory/${encodeURIComponent(sectionKey)}`,

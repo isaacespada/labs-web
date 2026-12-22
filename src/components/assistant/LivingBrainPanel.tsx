@@ -52,6 +52,7 @@ export function LivingBrainPanel({
   const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic'>('approvals');
   const [approvalFilter, setApprovalFilter] = useState<'pending' | 'all'>('pending');
   const [actions, setActions] = useState<PendingAction[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
   const [sections, setSections] = useState<WorkingMemorySection[]>([]);
   const [episodic, setEpisodic] = useState<EpisodicMemoryItem[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -66,13 +67,17 @@ export function LivingBrainPanel({
 
   const loadAll = useCallback(async () => {
     try {
-      const [p, w, e] = await Promise.all([
+      const [p, pendingOnly, w, e] = await Promise.all([
         livingBrainApi.listPendingActions(approvalFilter),
+        approvalFilter === 'pending'
+          ? Promise.resolve<PendingAction[] | null>(null)
+          : livingBrainApi.listPendingActions('pending'),
         livingBrainApi.listWorkingMemory(),
         livingBrainApi.listEpisodicMemory(),
       ]);
       setLoadError(null);
       setActions(p);
+      setPendingCount(pendingOnly ? pendingOnly.length : p.length);
       setSections(w);
       setEpisodic(e);
       setDrafts((prev) => {
@@ -144,6 +149,7 @@ export function LivingBrainPanel({
         title: sec.title,
         content_md: drafts[sec.section_key] ?? sec.content_md,
         is_permanent: sec.is_permanent,
+        expires_days: sec.is_permanent ? null : 30,
       });
       const nextDirty = new Set(dirtyKeysRef.current);
       nextDirty.delete(sec.section_key);
@@ -171,6 +177,7 @@ export function LivingBrainPanel({
         title: payload.title,
         content_md: payload.content_md,
         is_permanent: payload.is_permanent,
+        expires_days: payload.is_permanent ? null : 30,
       });
       setNotice(`Sección "${payload.title}" añadida a Working Memory.`);
       await loadAll();
@@ -213,8 +220,6 @@ export function LivingBrainPanel({
     }
   }
 
-  const pendingCount = actions.filter((a) => a.status === 'pending').length;
-
   return (
     <SurfaceCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -226,7 +231,7 @@ export function LivingBrainPanel({
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              ['approvals', `Aprobaciones (${actions.length})`],
+              ['approvals', `Aprobaciones (${pendingCount})`],
               ['memory', `Working Memory (${sections.length})`],
               ['episodic', `Memoria Episódica (${episodic.length})`],
             ] as const
