@@ -10,16 +10,19 @@ import { Globe, RefreshCw, ShieldAlert, Sparkles, Upload } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { ClientLead } from '@/lib/brain/brain.schemas';
 import {
   presalesApi,
+  type PresalesAsyncTask,
   type PresalesCurrency,
   type PresalesProposal,
 } from '@/lib/brain/presales.client';
+import { ActiveTaskBanner } from './ActiveTaskBanner';
 import { PresalesProposalEditor } from './PresalesProposalEditor';
+import { PresalesProposalsList } from './PresalesProposalsList';
+import { PresalesUrlForm } from './PresalesUrlForm';
 
 export function PresalesStudioPage() {
   const searchParams = useSearchParams();
@@ -40,17 +43,43 @@ export function PresalesStudioPage() {
 
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
-  const [progressStage, setProgressStage] = useState<string | null>(null);
+  const [activeTask, setActiveTask] = useState<PresalesAsyncTask | null>(null);
+  const [cancellingTask, setCancellingTask] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const resumeRunningTask = useCallback(async (running: PresalesAsyncTask) => {
+    setActiveTask(running);
+    try {
+      const finished = await presalesApi.waitForTaskStatus(running.taskId, (t) => setActiveTask(t));
+      setActiveTask(null);
+      if (finished.status === 'completed') {
+        const [refLeads, refProps] = await Promise.all([
+          brainApi.listPortalLeads(),
+          presalesApi.listAdminProposals(),
+        ]);
+        setLeads(refLeads);
+        setProposals(refProps);
+        setNotice('Proceso en curso completado y recargado.');
+      } else if (finished.status === 'cancelled') {
+        setNotice('Proceso detenido por el usuario.');
+      } else if (finished.status === 'failed') {
+        setError(finished.error || 'Error en el proceso en curso.');
+      }
+    } catch (err) {
+      setActiveTask(null);
+      setError(err instanceof Error ? err.message : 'Error siguiendo la tarea activa');
+    }
+  }, []);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [fetchedLeads, fetchedProposals] = await Promise.all([
+      const [fetchedLeads, fetchedProposals, runningTasks] = await Promise.all([
         brainApi.listPortalLeads(),
         presalesApi.listAdminProposals(),
+        presalesApi.listActiveTasks().catch(() => [] as PresalesAsyncTask[]),
       ]);
       setLeads(fetchedLeads);
       setProposals(fetchedProposals);
@@ -68,12 +97,30 @@ export function PresalesStudioPage() {
 
       const firstForLead = fetchedProposals.find((p) => p.lead_id === targetLeadId);
       setSelectedProposalId(firstForLead?.id ?? (initialLeadId ? null : (fetchedProposals[0]?.id ?? null)));
+
+      if (runningTasks[0]) {
+        void resumeRunningTask(runningTasks[0]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando Pre-venta IA');
     } finally {
       setLoading(false);
     }
-  }, [initialLeadId]);
+  }, [initialLeadId, resumeRunningTask]);
+
+  async function handleCancelActiveTask() {
+    if (!activeTask) return;
+    setCancellingTask(true);
+    try {
+      await presalesApi.cancelTask(activeTask.taskId);
+      setActiveTask(null);
+      setNotice('Proceso detenido en el servidor (llamada IA abortada).');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo detener el proceso');
+    } finally {
+      setCancellingTask(false);
+    }
+  }
 
   useEffect(() => {
     void loadAll();
@@ -133,9 +180,8 @@ export function PresalesStudioPage() {
 
   async function handleGenerateFromUrl(e: FormEvent) {
     e.preventDefault();
-    if (!websiteUrl.trim()) return;
+    if (!websiteUrl.trim() || activeTask) return;
     setGenerating(true);
-    setProgressStage('Iniciando auditoría web...');
     setError(null);
     setNotice(null);
     try {
@@ -147,7 +193,7 @@ export function PresalesStudioPage() {
           confidential_mode: confidentialMode,
           auto_generate_mockup: autoGenerateMockup,
         },
-        (stage) => setProgressStage(stage),
+        (task) => setActiveTask(task.status === 'running' ? task : null),
       );
       setLeads((prev) => [res.lead, ...prev]);
       setProposals((prev) => [res.proposal, ...prev]);
@@ -164,7 +210,7 @@ export function PresalesStudioPage() {
       setError(err instanceof Error ? err.message : 'No se pudo analizar la URL');
     } finally {
       setGenerating(false);
-      setProgressStage(null);
+      setActiveTask(null);
     }
   }
 
@@ -187,6 +233,13 @@ export function PresalesStudioPage() {
         </ActionButton>
       </div>
 
+      {activeTask && (
+        <ActiveTaskBanner
+          task={activeTask}
+          cancelling={cancellingTask}
+          onCancel={() => void handleCancelActiveTask()}
+        />
+      )}
       {error && (
         <SurfaceCard className="border-red-500/30 bg-red-500/5 py-3 text-xs text-red-600 dark:text-red-400">
           {error}
@@ -229,63 +282,19 @@ export function PresalesStudioPage() {
             </div>
 
             {sourceMode === 'url' ? (
-              <form onSubmit={(e) => void handleGenerateFromUrl(e)} className="space-y-3">
-                <p className="text-[11px] leading-relaxed text-fg-muted">
-                  Pega la web actual de cualquier negocio (ej. una cerería, clínica o tienda) para
-                  auditarla y generar una propuesta de rediseño + maqueta mejorada con su marca real.
-                </p>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-fg-muted">
-                    URL de la web actual *
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    placeholder="https://negocioejemplo.es"
-                    value={websiteUrl}
-                    onChange={(e) => setWebsiteUrl(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-fg-muted">
-                    Contexto comercial opcional
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Ej. Cerería artesanal en mi edificio, su web actual es de 2005 y queremos proponer venta online de velas y encargos para cofradías..."
-                    value={urlOwnerNote}
-                    onChange={(e) => setUrlOwnerNote(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="mb-1 block text-[11px] text-fg-muted">Divisa rango</label>
-                    <select
-                      value={currency}
-                      onChange={(e) => setCurrency(e.target.value as PresalesCurrency)}
-                      className="w-full rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs"
-                    >
-                      <option value="EUR">EUR (€)</option>
-                      <option value="USD">USD ($)</option>
-                    </select>
-                  </div>
-                  <label className="flex cursor-pointer items-center gap-1.5 pt-4 text-[11px] text-fg-muted">
-                    <input
-                      type="checkbox"
-                      checked={autoGenerateMockup}
-                      onChange={(e) => setAutoGenerateMockup(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded accent-accent"
-                    />
-                    <span>Crear maqueta ya</span>
-                  </label>
-                </div>
-                <ActionButton type="submit" loading={generating} className="w-full">
-                  <Sparkles className="h-4 w-4" />
-                  {generating ? (progressStage || 'Analizando y diseñando...') : 'Auditar web y crear maqueta'}
-                </ActionButton>
-              </form>
+              <PresalesUrlForm
+                websiteUrl={websiteUrl}
+                urlOwnerNote={urlOwnerNote}
+                currency={currency}
+                autoGenerateMockup={autoGenerateMockup}
+                generating={generating}
+                activeTask={activeTask}
+                onWebsiteUrlChange={setWebsiteUrl}
+                onOwnerNoteChange={setUrlOwnerNote}
+                onCurrencyChange={setCurrency}
+                onAutoGenerateMockupChange={setAutoGenerateMockup}
+                onSubmit={(e) => void handleGenerateFromUrl(e)}
+              />
             ) : leads.length === 0 ? (
               <p className="text-xs text-fg-muted">
                 No hay solicitudes comerciales todavía. Cuando llegue una solicitud en `/`, podrás
@@ -369,48 +378,12 @@ export function PresalesStudioPage() {
             )}
           </SurfaceCard>
 
-          <SurfaceCard className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-              Propuestas ({proposals.length})
-            </div>
-            {proposals.length === 0 ? (
-              <p className="py-4 text-center text-xs text-fg-muted">
-                Aún no has generado propuestas.
-              </p>
-            ) : (
-              <div className="space-y-1.5">
-                {proposals.map((p) => {
-                  const lead = leadMap.get(p.lead_id);
-                  const active = p.id === selectedProposalId;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => handleSelectProposal(p)}
-                      className={`w-full rounded-lg border p-2.5 text-left transition ${
-                        active
-                          ? 'border-accent bg-accent/10'
-                          : 'border-border/70 bg-bg hover:bg-surface-muted'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <StatusBadge tone={p.status === 'published' ? 'success' : 'warning'}>
-                          {p.status === 'published' ? 'Publicada' : 'Borrador'}
-                        </StatusBadge>
-                        <span className="font-mono text-[10px] text-fg-muted">
-                          {p.complexity} · {p.estimated_weeks_min}-{p.estimated_weeks_max} sem
-                        </span>
-                      </div>
-                      <div className="mt-1 truncate text-xs font-semibold">{p.title}</div>
-                      <div className="mt-0.5 truncate text-[11px] text-fg-muted">
-                        {lead ? `${lead.full_name} · ${lead.company_or_project || lead.email}` : p.lead_id}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </SurfaceCard>
+          <PresalesProposalsList
+            proposals={proposals}
+            selectedProposalId={selectedProposalId}
+            leadMap={leadMap}
+            onSelect={handleSelectProposal}
+          />
         </aside>
 
         {/* Columna derecha: editor + vista previa de maqueta */}
@@ -418,6 +391,8 @@ export function PresalesStudioPage() {
           {selectedProposal ? (
             <PresalesProposalEditor
               proposal={selectedProposal}
+              activeTask={activeTask}
+              onActiveTaskChange={setActiveTask}
               leadLabel={
                 leadMap.get(selectedProposal.lead_id)
                   ? `${leadMap.get(selectedProposal.lead_id)!.full_name} (${leadMap.get(selectedProposal.lead_id)!.email})`

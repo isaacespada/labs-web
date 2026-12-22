@@ -60,14 +60,17 @@ export type PresalesComplexity = z.infer<typeof presalesComplexitySchema>;
 export type PresalesCurrency = z.infer<typeof presalesCurrencySchema>;
 export type PresalesStatus = z.infer<typeof presalesStatusSchema>;
 
-const presalesAsyncTaskSchema = z.object({
+export const presalesAsyncTaskSchema = z.object({
   taskId: z.string(),
   kind: z.enum(['from_url', 'mockup', 'hotfix']),
-  status: z.enum(['running', 'completed', 'failed']),
+  proposalId: z.string().optional(),
+  status: z.enum(['running', 'completed', 'failed', 'cancelled']),
   stage: z.string(),
   result: z.unknown().optional(),
   error: z.string().optional(),
 });
+
+export type PresalesAsyncTask = z.infer<typeof presalesAsyncTaskSchema>;
 
 const fromUrlResultSchema = z.object({
   lead: clientLeadSchema,
@@ -76,11 +79,10 @@ const fromUrlResultSchema = z.object({
   mockupWarning: z.string().optional(),
 });
 
-async function pollPresalesTask<T>(
+async function pollRawTask(
   taskId: string,
-  resultSchema: z.ZodType<T, z.ZodTypeDef, unknown>,
-  onStage?: (stage: string) => void,
-): Promise<T> {
+  onUpdate?: (task: PresalesAsyncTask) => void,
+): Promise<PresalesAsyncTask> {
   const maxPolls = 150;
   for (let i = 0; i < maxPolls; i++) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -88,15 +90,27 @@ async function pollPresalesTask<T>(
       `/api/v1/presales/admin/tasks/${encodeURIComponent(taskId)}`,
       presalesAsyncTaskSchema,
     );
-    onStage?.(task.stage);
-    if (task.status === 'completed') {
-      return resultSchema.parse(task.result);
-    }
-    if (task.status === 'failed') {
-      throw new Error(task.error || 'Error ejecutando la tarea de pre-venta IA');
+    onUpdate?.(task);
+    if (task.status !== 'running') {
+      return task;
     }
   }
-  throw new Error('La generación está tardando demasiado; pulsa Actualizar en unos segundos.');
+  throw new Error('La generación está tardando demasiado; pulsa Detener o Actualizar.');
+}
+
+async function pollPresalesTask<T>(
+  taskId: string,
+  resultSchema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  onUpdate?: (task: PresalesAsyncTask) => void,
+): Promise<T> {
+  const finalTask = await pollRawTask(taskId, onUpdate);
+  if (finalTask.status === 'completed') {
+    return resultSchema.parse(finalTask.result);
+  }
+  if (finalTask.status === 'cancelled') {
+    throw new Error('Proceso detenido por el usuario.');
+  }
+  throw new Error(finalTask.error || 'Error ejecutando la tarea de pre-venta IA');
 }
 
 export const presalesApi = {
@@ -119,6 +133,21 @@ export const presalesApi = {
       body: JSON.stringify(payload),
     }),
 
+  listActiveTasks: (): Promise<PresalesAsyncTask[]> =>
+    brainRequest('/api/v1/presales/admin/tasks/active', z.array(presalesAsyncTaskSchema)),
+
+  cancelTask: (taskId: string): Promise<PresalesAsyncTask> =>
+    brainRequest(
+      `/api/v1/presales/admin/tasks/${encodeURIComponent(taskId)}/cancel`,
+      presalesAsyncTaskSchema,
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  waitForTaskStatus: (
+    taskId: string,
+    onUpdate?: (task: PresalesAsyncTask) => void,
+  ): Promise<PresalesAsyncTask> => pollRawTask(taskId, onUpdate),
+
   generateFromUrl: async (
     payload: {
       website_url: string;
@@ -127,7 +156,7 @@ export const presalesApi = {
       confidential_mode: boolean;
       auto_generate_mockup: boolean;
     },
-    onStage?: (stage: string) => void,
+    onUpdate?: (task: PresalesAsyncTask) => void,
   ): Promise<{
     lead: ClientLead;
     proposal: PresalesProposal;
@@ -139,8 +168,8 @@ export const presalesApi = {
       presalesAsyncTaskSchema,
       { method: 'POST', body: JSON.stringify(payload) },
     );
-    onStage?.(task.stage);
-    return pollPresalesTask(task.taskId, fromUrlResultSchema, onStage);
+    onUpdate?.(task);
+    return pollPresalesTask(task.taskId, fromUrlResultSchema, onUpdate);
   },
 
   toggleShareLink: (proposalId: string, enabled: boolean): Promise<PresalesProposal> =>
@@ -172,7 +201,7 @@ export const presalesApi = {
   generateMockup: async (
     proposalId: string,
     designInstructions?: string,
-    onStage?: (stage: string) => void,
+    onUpdate?: (task: PresalesAsyncTask) => void,
   ): Promise<PresalesProposal> => {
     const task = await brainRequest(
       `/api/v1/presales/admin/proposals/${encodeURIComponent(proposalId)}/mockup-async`,
@@ -184,14 +213,14 @@ export const presalesApi = {
         ),
       },
     );
-    onStage?.(task.stage);
-    return pollPresalesTask(task.taskId, presalesProposalSchema, onStage);
+    onUpdate?.(task);
+    return pollPresalesTask(task.taskId, presalesProposalSchema, onUpdate);
   },
 
   applyMockupHotfix: async (
     proposalId: string,
     hotfixInstruction: string,
-    onStage?: (stage: string) => void,
+    onUpdate?: (task: PresalesAsyncTask) => void,
   ): Promise<PresalesProposal> => {
     const task = await brainRequest(
       `/api/v1/presales/admin/proposals/${encodeURIComponent(proposalId)}/mockup/hotfix-async`,
@@ -201,8 +230,8 @@ export const presalesApi = {
         body: JSON.stringify({ hotfix_instruction: hotfixInstruction.trim() }),
       },
     );
-    onStage?.(task.stage);
-    return pollPresalesTask(task.taskId, presalesProposalSchema, onStage);
+    onUpdate?.(task);
+    return pollPresalesTask(task.taskId, presalesProposalSchema, onUpdate);
   },
 
   updateProposal: (

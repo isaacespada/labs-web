@@ -8,10 +8,8 @@
 
 import {
   ExternalLink,
-  Eye,
   EyeOff,
   Globe,
-  Lock,
   Palette,
   Save,
   Trash2,
@@ -23,15 +21,19 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import {
   presalesApi,
+  type PresalesAsyncTask,
   type PresalesComplexity,
   type PresalesCurrency,
   type PresalesProposal,
 } from '@/lib/brain/presales.client';
 import { MockupPreviewFrame } from './MockupPreviewFrame';
+import { PresalesBudgetBox } from './PresalesBudgetBox';
 import { PresalesShareBar } from './PresalesShareBar';
 
 interface PresalesProposalEditorProps {
   proposal: PresalesProposal;
+  activeTask: PresalesAsyncTask | null;
+  onActiveTaskChange: (task: PresalesAsyncTask | null) => void;
   leadLabel: string;
   onUpdated: (updated: PresalesProposal, notice: string) => void;
   onDeleted: (id: string) => void;
@@ -40,6 +42,8 @@ interface PresalesProposalEditorProps {
 
 export function PresalesProposalEditor({
   proposal,
+  activeTask,
+  onActiveTaskChange,
   leadLabel,
   onUpdated,
   onDeleted,
@@ -64,11 +68,13 @@ export function PresalesProposalEditor({
 
   const [saving, setSaving] = useState(false);
   const [generatingMockup, setGeneratingMockup] = useState(false);
-  const [mockupStage, setMockupStage] = useState<string | null>(null);
   const [applyingHotfix, setApplyingHotfix] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [togglingShare, setTogglingShare] = useState(false);
+  const isProposalBusy = Boolean(activeTask && activeTask.proposalId === proposal.id);
+  const busyMockup = generatingMockup || (isProposalBusy && activeTask?.kind === 'mockup');
+  const busyHotfix = applyingHotfix || (isProposalBusy && activeTask?.kind === 'hotfix');
 
   useEffect(() => {
     setTitle(proposal.title);
@@ -109,31 +115,35 @@ export function PresalesProposalEditor({
   }
 
   async function handleGenerateMockup() {
+    if (isProposalBusy) return;
     setGeneratingMockup(true);
-    setMockupStage('Diseñando dirección creativa...');
     try {
-      const updated = await presalesApi.generateMockup(proposal.id, designHint, setMockupStage);
+      const updated = await presalesApi.generateMockup(proposal.id, designHint, (task) =>
+        onActiveTaskChange(task.status === 'running' ? task : null),
+      );
       onUpdated(updated, 'Prototipo visual interactivo generado.');
     } catch (err) {
       onError(err instanceof Error ? err.message : 'No se pudo generar la maqueta visual');
     } finally {
       setGeneratingMockup(false);
-      setMockupStage(null);
+      onActiveTaskChange(null);
     }
   }
 
   async function handleApplyHotfix() {
-    if (hotfixText.trim().length < 3) return;
+    if (hotfixText.trim().length < 3 || isProposalBusy) return;
     setApplyingHotfix(true);
     try {
-      const updated = await presalesApi.applyMockupHotfix(proposal.id, hotfixText, setMockupStage);
+      const updated = await presalesApi.applyMockupHotfix(proposal.id, hotfixText, (task) =>
+        onActiveTaskChange(task.status === 'running' ? task : null),
+      );
       setHotfixText('');
       onUpdated(updated, 'Hotfix aplicado sobre la maqueta manteniendo el resto del diseño.');
     } catch (err) {
       onError(err instanceof Error ? err.message : 'No se pudo aplicar el hotfix');
     } finally {
       setApplyingHotfix(false);
-      setMockupStage(null);
+      onActiveTaskChange(null);
     }
   }
 
@@ -223,9 +233,14 @@ export function PresalesProposalEditor({
               <Save className="h-3.5 w-3.5" />
               Guardar
             </ActionButton>
-            <ActionButton variant="secondary" loading={generatingMockup} onClick={() => void handleGenerateMockup()}>
+            <ActionButton
+              variant="secondary"
+              loading={busyMockup}
+              disabled={isProposalBusy}
+              onClick={() => void handleGenerateMockup()}
+            >
               <Palette className="h-3.5 w-3.5" />
-              {generatingMockup ? (mockupStage || 'Generando...') : proposal.mockup_html ? 'Regenerar maqueta' : 'Generar maqueta'}
+              {busyMockup ? (activeTask?.stage || 'Generando...') : proposal.mockup_html ? 'Regenerar maqueta' : 'Generar maqueta'}
             </ActionButton>
             <ActionButton loading={publishing} onClick={() => void handlePublishToggle()}>
               <Globe className="h-3.5 w-3.5" />
@@ -296,69 +311,16 @@ export function PresalesProposalEditor({
           </div>
         </div>
 
-        {/* Rango económico PRIVADO por defecto */}
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              {showBudget ? (
-                <>
-                  <Eye className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>Rango orientativo (VISIBLE en /portal al publicar)</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="h-3.5 w-3.5 text-amber-500" />
-                  <span>Rango orientativo PRIVADO (solo visible para ti)</span>
-                </>
-              )}
-            </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
-              <input
-                type="checkbox"
-                checked={showBudget}
-                onChange={(e) => setShowBudget(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-accent"
-              />
-              <span>Publicar rango de precio en la ficha del cliente</span>
-            </label>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-[11px] text-fg-muted">Divisa</label>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as PresalesCurrency)}
-                className="w-full rounded-lg border border-border bg-bg px-2.5 py-1.5 text-sm"
-              >
-                <option value="EUR">EUR (€)</option>
-                <option value="USD">USD ($)</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-[11px] text-fg-muted">Mínimo orientativo</label>
-              <input
-                type="number"
-                min={0}
-                step={100}
-                value={budgetMin}
-                onChange={(e) => setBudgetMin(e.target.value)}
-                className="w-full rounded-lg border border-border bg-bg px-3 py-1.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-[11px] text-fg-muted">Máximo orientativo</label>
-              <input
-                type="number"
-                min={0}
-                step={100}
-                value={budgetMax}
-                onChange={(e) => setBudgetMax(e.target.value)}
-                className="w-full rounded-lg border border-border bg-bg px-3 py-1.5 text-sm"
-              />
-            </div>
-          </div>
-        </div>
+        <PresalesBudgetBox
+          currency={currency}
+          budgetMin={budgetMin}
+          budgetMax={budgetMax}
+          showBudget={showBudget}
+          onCurrencyChange={setCurrency}
+          onBudgetMinChange={setBudgetMin}
+          onBudgetMaxChange={setBudgetMax}
+          onShowBudgetChange={setShowBudget}
+        />
 
         {/* Estimación editable */}
         <div>
@@ -384,7 +346,8 @@ export function PresalesProposalEditor({
           />
           <ActionButton
             variant="secondary"
-            loading={generatingMockup}
+            loading={busyMockup}
+            disabled={isProposalBusy}
             onClick={() => void handleGenerateMockup()}
           >
             <Palette className="h-3.5 w-3.5" />
@@ -429,12 +392,12 @@ export function PresalesProposalEditor({
               type="text"
               value={hotfixText}
               onChange={(e) => setHotfixText(e.target.value)}
-              disabled={applyingHotfix}
+              disabled={busyHotfix || isProposalBusy}
               placeholder="Pedir hotfix sobre esta maqueta (ej. cambia a modo claro, añade a Shanks y cambia el botón a 'Siguiente Pirata')..."
               className="flex-1 bg-transparent px-1 text-xs outline-none"
             />
-            <ActionButton type="submit" loading={applyingHotfix} disabled={hotfixText.trim().length < 3}>
-              {applyingHotfix ? (mockupStage || 'Aplicando...') : 'Aplicar hotfix'}
+            <ActionButton type="submit" loading={busyHotfix} disabled={hotfixText.trim().length < 3 || isProposalBusy}>
+              {busyHotfix ? (activeTask?.stage || 'Aplicando...') : 'Aplicar hotfix'}
             </ActionButton>
           </form>
 
