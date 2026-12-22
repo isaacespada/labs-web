@@ -15,18 +15,22 @@
 | **Diccionario de `@tags` (cuando haya componentes implementados)** | `TAGS_TAXONOMY.md` | `.agents/context/TAGS_TAXONOMY.md` *(se generará al construir UI)* |
 | **Skill de sincronización de contexto y validación web** | `actualiza-contexto` | `.agents/skills/actualiza-contexto/SKILL.md` |
 | **Jerarquía del ecosistema, memoria en 3 capas y mapa completo de flujos E2E** | `BRAIN_ARCHITECTURE.md` | `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md` |
+| **Arquitectura Capa 6 — Cerebro Vivo (Agente CTO, Aprobaciones, Working/Episodic Memory)** | `LAYER6_LIVING_BRAIN.md` | `../labs-brain/docs/LAYER6_LIVING_BRAIN.md` |
 | **Estándar universal de ingeniería agéntica** | `HOW_WE_WORK.md` | `../la-churreria/HOW_WE_WORK.md` |
 
 ---
 
 ## 🔗 Relación con Otros Repositorios del Ecosistema
 
-- **`labs-brain` (`isakespadaLabs/labs-brain`):** Capa superior (CEO / Yo Duplicado 24/7). Investiga, mantiene la memoria en 3 capas, decide con Isaac y despacha comandas aprobadas hacia `la-churreria` para evolucionar `espadaworks-web`, `la-churreria` y el propio `labs-brain` mediante PRs aislados.
-- **`la-churreria`:** Brazo ejecutor de programación/QA (y Producto #1 ofrecido como servicio gestionado). En `labs-web` se presenta comercialmente y, en Capa 4, cada cliente solo accede al estado de su proyecto en `/portal`.
+- **`espadaworks-brain` (`isakespadaLabs/espadaworks-brain`, carpeta local `labs-brain`):** Capa superior (Cerebro Vivo / Agente CTO 24/7). Investiga, mantiene Working Memory + Memoria Episódica, ejecuta herramientas en vivo, gestiona aprobaciones *Interrupt-and-Resume* y despacha comandas aprobadas hacia `la-churreria`.
+- **`la-churreria` (Venom, `isakespadaLabs/la-churreria`):** Brazo ejecutor de programación/QA (y Producto #1 ofrecido en instancias aisladas caja negra). En `espadaworks-web` se presenta comercialmente y cada cliente accede a su ficha en `/portal`.
 
 ---
 
 ## 📌 Estado Actual
 
-- **Fase activa:** **PRODUCCIÓN 24/7 EN VIVO — EspadaWorks (`https://espadaworks.com`)** con emblema oficial en alta resolución cerebro+espada (`/public/brand/espadaworks-avatar-{dark,light}.jpg`, `src/app/icon.jpg`, OpenGraph y responsive móvil), desplegado en **Hetzner `CX33` (`x86_64`) + Coolify (`https://coolify.espadaworks.com`) + Cloudflare** conectado a `https://api.espadaworks.com` y Supabase `espadaworks-prod` (`suufjzkprktppijyofwe`). Estado completo y checklist final en `../labs-brain/docs/DEPLOY_PRODUCTION.md`.
-- **Regla de avance:** No implementar código de una capa o despliegue hasta aprobar su diseño.
+- **Fase activa:** **PRODUCCIÓN 24/7 EN VIVO — EspadaWorks (`https://espadaworks.com`) + CAPA 6 (Cerebro Vivo)** desplegado en **Hetzner `CX33` + Coolify (`coolify-espadaworks-org`) + Cloudflare** conectado a `https://api.espadaworks.com` y Supabase `espadaworks-prod`.
+- **Novedades recientes en UI:**
+  - **Capa 6 en `/brain/assistant`:** `LivingBrainPanel.tsx` (Aprobaciones *Interrupt-and-Resume*, editor de `Working Memory`, `Memoria Episódica` + botón Reflexionar `0 €`) y badges de traza de herramientas en `AssistantPage.tsx`.
+  - **Pre-venta IA blindada en `/brain/presales`:** polling asíncrono inmune a Cloudflare 100 s, `ActiveTaskBanner.tsx` con botón rojo **Detener proceso** real y recuperación de estado tras recargar (`F5`).
+- **Regla de avance:** Mantener `.agents/context/` sincronizado tras cada capa y verificar `tsc=0`, `eslint=0`, `next build=0`.
