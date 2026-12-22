@@ -331,7 +331,7 @@ export function AssistantPage() {
                       <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
 
                       {actionType && (
-                        <div className="mt-2 space-y-1 rounded-lg border border-border/70 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-fg-muted">
+                        <div className="mt-2 space-y-2 rounded-lg border border-border/70 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-fg-muted">
                           {actionType === 'living_agent_tools' &&
                           Array.isArray(msg.action_taken?.tools) ? (
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -352,6 +352,32 @@ export function AssistantPage() {
                               Acción ejecutada: <span className="text-fg">{actionType}</span>
                             </div>
                           )}
+
+                          {!isUser &&
+                            Array.isArray(msg.action_taken?.quickButtons) &&
+                            (msg.action_taken.quickButtons as Array<{ label?: string; prompt?: string }>)
+                              .length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 pt-1 font-sans">
+                                {(
+                                  msg.action_taken.quickButtons as Array<{
+                                    label?: string;
+                                    prompt?: string;
+                                  }>
+                                ).map((btn, idx) =>
+                                  btn.label && btn.prompt ? (
+                                    <button
+                                      key={`${msg.id}-qb-${idx}`}
+                                      type="button"
+                                      disabled={sending}
+                                      onClick={() => void handleSend(btn.prompt)}
+                                      className="rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-medium text-fg transition hover:bg-accent hover:text-accent-fg disabled:opacity-50"
+                                    >
+                                      {btn.label}
+                                    </button>
+                                  ) : null,
+                                )}
+                              </div>
+                            )}
                         </div>
                       )}
                     </div>
