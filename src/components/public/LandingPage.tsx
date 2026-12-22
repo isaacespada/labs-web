@@ -70,14 +70,14 @@ const venomSteps = [
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-bg text-fg">
+    <div className="min-h-screen overflow-x-hidden bg-bg text-fg">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4">
+          <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight sm:gap-2.5">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-fg">
               <EspadaWorksLogo className="h-5 w-5" />
             </span>
-            <span>EspadaWorks</span>
+            <span className="text-sm sm:text-base">EspadaWorks</span>
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm text-fg-muted md:flex">
@@ -92,29 +92,30 @@ export function LandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggleButton />
             <Link
               href="/portal"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium transition hover:bg-surface-muted"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium transition hover:bg-surface-muted sm:px-3.5 sm:py-2 sm:text-sm"
             >
-              <Lock className="h-3.5 w-3.5" />
-              Portal Clientes
+              <Lock className="h-3.5 w-3.5 shrink-0" />
+              <span>Portal</span>
+              <span className="hidden sm:inline">Clientes</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
         <section className="max-w-3xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-fg-muted">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            Laboratorio independiente de ingeniería agéntica y software autónomo
+          <div className="mb-5 inline-flex items-center gap-2 rounded-2xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-fg-muted sm:rounded-full">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+            <span>Laboratorio independiente de ingeniería agéntica y software autónomo</span>
           </div>
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
             Ingeniería agéntica de producción para productos que no se detienen.
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-fg-muted">
+          <p className="mt-4 text-base leading-relaxed text-fg-muted sm:mt-5 sm:text-lg">
             En <strong className="text-fg">EspadaWorks</strong> construimos y operamos sistemas
             vivos de desarrollo. Nuestro servicio gestionado principal,{' '}
             <strong className="text-fg">Venom</strong>, se integra con tu proyecto en infraestructura
@@ -218,7 +219,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="solicitar" className="mt-20 rounded-2xl border border-border bg-surface p-8">
+        <section id="solicitar" className="mt-16 rounded-2xl border border-border bg-surface p-5 sm:mt-20 sm:p-8">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-5">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-fg-muted">
@@ -256,7 +257,7 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-border py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-fg-muted">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-fg-muted sm:px-6">
           <span>© {new Date().getFullYear()} EspadaWorks · by Isaac Espada</span>
           <div className="flex items-center gap-4">
             <Link href="/portal" className="hover:text-fg">

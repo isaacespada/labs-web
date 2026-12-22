@@ -33,7 +33,7 @@ export function PortalShell({ userEmail, role, children }: PortalShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
       <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5">
           <Link href="/portal" className="flex items-center gap-2.5 font-semibold">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
               <EspadaWorksLogo className="h-5 w-5" />
@@ -68,7 +68,7 @@ export function PortalShell({ userEmail, role, children }: PortalShellProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 p-6">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6">{children}</main>
     </div>
   );
 }

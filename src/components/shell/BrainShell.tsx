@@ -136,36 +136,52 @@ export function BrainShell({ ownerEmail, children }: BrainShellProps) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 md:hidden">
-          <Link href="/brain" className="flex items-center gap-2 font-semibold text-sm">
-            <EspadaWorksLogo className="h-5 w-5" />
-            EspadaWorks
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link href="/brain/inbox" className="text-xs text-fg-muted hover:text-fg">
-              Inbox
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+        <header className="border-b border-border bg-surface md:hidden">
+          <div className="flex items-center justify-between px-4 py-3">
+            <Link href="/brain" className="flex items-center gap-2 text-sm font-semibold">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-fg">
+                <EspadaWorksLogo className="h-4 w-4" />
+              </span>
+              EspadaWorks
             </Link>
-            <Link href="/brain/radar" className="text-xs text-fg-muted hover:text-fg">
-              Radar
-            </Link>
-            <Link href="/brain/backlog" className="text-xs text-fg-muted hover:text-fg">
-              Backlog
-            </Link>
-            <Link href="/brain/clients" className="text-xs text-fg-muted hover:text-fg">
-              Clientes
-            </Link>
-            <Link href="/brain/assets" className="text-xs text-fg-muted hover:text-fg">
-              Activos
-            </Link>
-            <Link href="/brain/jobs" className="text-xs text-fg-muted hover:text-fg">
-              Jobs
-            </Link>
-            <ThemeToggleButton />
+            <div className="flex items-center gap-2">
+              <ThemeToggleButton />
+              <button
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Cerrar sesión"
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1.5 text-xs text-fg-muted"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
+          <nav className="flex items-center gap-1.5 overflow-x-auto border-t border-border/60 px-3 py-2">
+            {activeNav.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.href === '/brain' ? pathname === '/brain' : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition',
+                    isActive
+                      ? 'bg-accent text-accent-fg'
+                      : 'bg-bg text-fg-muted hover:text-fg',
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );
