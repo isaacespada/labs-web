@@ -8,7 +8,6 @@
 
 import {
   Activity,
-  Brain,
   ClipboardList,
   Database,
   Inbox,
@@ -23,6 +22,7 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { EspadaWorksLogo } from '@/components/ui/EspadaWorksLogo';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
@@ -63,11 +63,11 @@ export function BrainShell({ ownerEmail, children }: BrainShellProps) {
       <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">
         <Link href="/brain" className="mb-6 flex items-center gap-2.5 px-2 py-1 font-semibold">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
-            <Brain className="h-4 w-4" />
+            <EspadaWorksLogo className="h-5 w-5" />
           </span>
           <div className="leading-tight">
-            <div className="text-sm">Labs Brain</div>
-            <div className="font-mono text-[11px] text-fg-muted">Owner Control</div>
+            <div className="text-sm">EspadaWorks</div>
+            <div className="font-mono text-[11px] text-fg-muted">Brain Control</div>
           </div>
         </Link>
 
@@ -139,8 +139,8 @@ export function BrainShell({ ownerEmail, children }: BrainShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 md:hidden">
           <Link href="/brain" className="flex items-center gap-2 font-semibold text-sm">
-            <Brain className="h-4 w-4" />
-            Labs Brain
+            <EspadaWorksLogo className="h-5 w-5" />
+            EspadaWorks
           </Link>
           <div className="flex items-center gap-2">
             <Link href="/brain/inbox" className="text-xs text-fg-muted hover:text-fg">

@@ -6,10 +6,11 @@
  */
 'use client';
 
-import { ArrowRight, ExternalLink, Sparkles, Sword } from 'lucide-react';
+import { ArrowRight, ExternalLink, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { MockupPreviewFrame } from '@/components/presales/MockupPreviewFrame';
+import { EspadaWorksLogo } from '@/components/ui/EspadaWorksLogo';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
@@ -45,7 +46,7 @@ export function PublicPreviewPage({ token }: PublicPreviewPageProps) {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <Sword className="h-4 w-4" />
+              <EspadaWorksLogo className="h-5 w-5" />
             </span>
             <div className="leading-tight">
               <div className="text-sm font-semibold">EspadaWorks</div>

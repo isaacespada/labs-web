@@ -41,6 +41,7 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
 2. **Feedback inmediato:** deshabilitar acciones destructivas o duplicadas mientras están en curso.
 3. **Responsive web:** `/brain` optimizado para escritorio y usable desde navegador móvil.
 4. **Inventario vivo de componentes canónicos (Capa 1):**
+   - `src/components/ui/EspadaWorksLogo.tsx` (`@tag:ui:component`) — Emblema vectorial oficial de EspadaWorks (cerebro simétrico + espada vertical central) y favicon `src/app/icon.svg`.
    - `src/components/ui/ThemeProvider.tsx` — Proveedor `next-themes` (Modo Noche / Modo Día).
    - `src/components/ui/ThemeToggleButton.tsx` (`@tag:ui:button`) — Selector canónico de tema.
    - `src/components/ui/ActionButton.tsx` (`@tag:ui:button`) — Botón con variantes (`primary`, `secondary`, `ghost`, `danger`) y estado `loading`.

@@ -6,10 +6,11 @@
  */
 'use client';
 
-import { ArrowLeft, LogOut, Sword } from 'lucide-react';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { EspadaWorksLogo } from '@/components/ui/EspadaWorksLogo';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
@@ -35,7 +36,7 @@ export function PortalShell({ userEmail, role, children }: PortalShellProps) {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
           <Link href="/portal" className="flex items-center gap-2.5 font-semibold">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <Sword className="h-4 w-4" />
+              <EspadaWorksLogo className="h-5 w-5" />
             </span>
             <div className="leading-tight">
               <div className="text-sm">Venom · Panel de Control</div>

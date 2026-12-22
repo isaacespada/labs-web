@@ -13,10 +13,10 @@ import {
   Layers,
   Lock,
   ShieldCheck,
-  Sword,
 } from 'lucide-react';
 import Link from 'next/link';
 import { LeadRequestForm } from '@/components/public/LeadRequestForm';
+import { EspadaWorksLogo } from '@/components/ui/EspadaWorksLogo';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
@@ -75,7 +75,7 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <Sword className="h-4 w-4" />
+              <EspadaWorksLogo className="h-5 w-5" />
             </span>
             <span>EspadaWorks</span>
           </Link>
