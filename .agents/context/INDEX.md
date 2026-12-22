@@ -28,5 +28,5 @@
 
 ## 📌 Estado Actual
 
-- **Fase activa:** **Producto Local 100 % Completado** (Capas 1, 2, 3, 3.5, 3.6, 4, 4.5, 4.6 y 5a verificadas E2E en `labs-dev`). Última capa cerrada: **Capa 4.6 (Rediseño Exprés desde URL + Presentación Compartible `/preview/[token]`)** añadiendo en `/brain/presales` la pestaña **Desde URL** (auditoría + maqueta en 1 clic desde cualquier web real), la barra revocable `PresalesShareBar` (*Crear enlace / Copiar para WhatsApp / Abrir / Revocar*), la vista pública sin login `/preview/[token]` (`PublicPreviewPage`) y la guarda `__labsNavGuard` en `MockupPreviewFrame` contra saltos `srcDoc` hacia `/login`. Mapa completo de flujos documentado en `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md` (sección 8).
+- **Fase activa:** **Producto Local 100 % Completado + Paquete de Producción 24/7 Listo** (Capas 1–5a + 4.5 + 4.6 verificadas E2E en `labs-dev`). `labs-web` preparado con `output: 'standalone'` + `Dockerfile` multi-stage listo para **Hetzner `CX33` + Coolify + Cloudflare** (sin restricción comercial). Guía paso a paso en `../labs-brain/docs/DEPLOY_PRODUCTION.md` y mapa gráfico de infraestructura en `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md` (sección 9).
 - **Regla de avance:** No implementar código de una capa o despliegue hasta aprobar su diseño.
