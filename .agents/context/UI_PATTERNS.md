@@ -61,3 +61,7 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/portal/PortalShell.tsx` (`@tag:ui:modal`) — Layout aislado del Hub de Servicios Contratados (`/portal`).
    - `src/components/assistant/AssistantPage.tsx` (`@tag:ui:panel`) — Historial persistente de Telegram Voz y chat directo en `/brain/assistant`.
    - `src/components/assistant/VoiceSettingsBar.tsx` (`@tag:ui:controls`) — Selector de voz neural española, velocidad, modo de respuesta y reproductor **Probar voz**.
+   - `src/components/presales/MockupPreviewFrame.tsx` (`@tag:ui:component`) — Visor `<iframe sandbox="allow-scripts">` con selector Escritorio/Móvil y pantalla completa para maquetas visuales.
+   - `src/components/presales/PresalesProposalEditor.tsx` (`@tag:ui:card`) — Editor Owner de estimación pre-venta, rango orientativo privado/opt-in, barra de hotfixes y publicación en `/portal`.
+   - `src/components/presales/PresalesStudioPage.tsx` (`@tag:ui:screen`) — Estudio privado `/brain/presales` sincronizado con solicitudes de `client_leads`.
+   - `src/components/portal/ClientProposalCard.tsx` (`@tag:ui:card`) — Tarjeta de propuesta y maqueta interactiva publicada dentro de `/portal`.

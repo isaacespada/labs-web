@@ -6,9 +6,9 @@
  */
 'use client';
 
-import { ArrowRight, CheckCircle2, Lock, Send, UserPlus } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileText, Lock, Send, Upload, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { brainApi } from '@/lib/brain/brain.client';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
@@ -21,6 +21,8 @@ export function LeadRequestForm() {
   const [company, setCompany] = useState('');
   const [techStack, setTechStack] = useState('');
   const [message, setMessage] = useState('');
+  const [briefMd, setBriefMd] = useState('');
+  const [showBrief, setShowBrief] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -58,16 +60,32 @@ export function LeadRequestForm() {
         company_or_project: company.trim(),
         tech_stack: techStack.trim(),
         message: message.trim(),
+        brief_md: briefMd.trim(),
       });
       setSubmitted(true);
       setCompany('');
       setTechStack('');
       setMessage('');
+      setBriefMd('');
+      setShowBrief(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo enviar la solicitud');
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleBriefFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 200_000) {
+      setError('El archivo de brief debe pesar menos de 200 KB (.txt o .md).');
+      return;
+    }
+    const text = await file.text();
+    setBriefMd(text.slice(0, 20000));
+    setShowBrief(true);
+    setError(null);
   }
 
   if (checkingAuth) {
@@ -210,6 +228,41 @@ export function LeadRequestForm() {
           onChange={(e) => setMessage(e.target.value)}
           className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
         />
+      </div>
+
+      <div className="rounded-lg border border-border/80 bg-surface/60 p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setShowBrief((v) => !v)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-fg hover:text-accent"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            {showBrief
+              ? 'Ocultar documentación / brief opcional'
+              : '+ Adjuntar brief o requisitos del proyecto (opcional)'}
+          </button>
+          <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-bg px-2.5 py-1 text-[11px] font-medium text-fg-muted hover:text-fg">
+            <Upload className="h-3 w-3" />
+            Cargar .md / .txt
+            <input
+              type="file"
+              accept=".md,.txt,text/markdown,text/plain"
+              onChange={(e) => void handleBriefFileChange(e)}
+              className="hidden"
+            />
+          </label>
+        </div>
+        {showBrief && (
+          <textarea
+            rows={5}
+            maxLength={20000}
+            placeholder="Pega aquí requisitos funcionales, pantallas deseadas, usuarios o alcance aproximado para ayudarnos a preparar una estimación y maqueta visual..."
+            value={briefMd}
+            onChange={(e) => setBriefMd(e.target.value)}
+            className="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-xs outline-none focus:border-accent"
+          />
+        )}
       </div>
 
       <ActionButton type="submit" loading={submitting} className="w-full sm:w-auto">

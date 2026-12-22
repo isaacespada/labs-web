@@ -13,6 +13,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { ClientLead, ClientLeadStatus, ClientProject } from '@/lib/brain/brain.schemas';
+import { presalesApi, type ClientPresalesProposal } from '@/lib/brain/presales.client';
+import { ClientProposalCard } from './ClientProposalCard';
 
 const leadStatusMeta: Record<
   ClientLeadStatus,
@@ -27,18 +29,21 @@ const leadStatusMeta: Record<
 export function PortalProjectsPage() {
   const [projects, setProjects] = useState<ClientProject[]>([]);
   const [leads, setLeads] = useState<ClientLead[]>([]);
+  const [proposals, setProposals] = useState<ClientPresalesProposal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
       try {
-        const [myProjects, myLeads] = await Promise.all([
+        const [myProjects, myLeads, myProposals] = await Promise.all([
           brainApi.listMyPortalProjects(),
           brainApi.listMyPortalLeads(),
+          presalesApi.listMyPublished(),
         ]);
         setProjects(myProjects);
         setLeads(myLeads);
+        setProposals(myProposals);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'No se pudo cargar tu portal');
       } finally {
@@ -140,6 +145,7 @@ export function PortalProjectsPage() {
           <div className="space-y-3">
             {leads.map((lead) => {
               const meta = leadStatusMeta[lead.status];
+              const leadProposals = proposals.filter((p) => p.lead_id === lead.id);
               return (
                 <SurfaceCard key={lead.id} className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -155,6 +161,9 @@ export function PortalProjectsPage() {
                     </span>
                   </div>
                   <p className="whitespace-pre-line text-xs text-fg-muted">{lead.message}</p>
+                  {leadProposals.map((proposal) => (
+                    <ClientProposalCard key={proposal.id} proposal={proposal} />
+                  ))}
                 </SurfaceCard>
               );
             })}

@@ -40,14 +40,12 @@ const activeNav = [
   { href: '/brain/radar', label: 'Radar 24/7', icon: Radar },
   { href: '/brain/backlog', label: 'Backlog', icon: ClipboardList },
   { href: '/brain/clients', label: 'Clientes / Portal', icon: Users },
+  { href: '/brain/presales', label: 'Pre-venta IA', icon: Sparkles },
   { href: '/brain/assets', label: 'Activos y Memoria', icon: Database },
   { href: '/brain/jobs', label: 'Cola de Jobs', icon: ListChecks },
 ];
 
-const upcomingNav = [
-  { label: 'Pre-venta IA', capa: 'Capa 4.5', icon: Sparkles },
-  { label: 'Teléfono Live', capa: 'Capa 5b', icon: Phone },
-];
+const upcomingNav = [{ label: 'Teléfono Live', capa: 'Capa 5b', icon: Phone }];
 
 export function BrainShell({ ownerEmail, children }: BrainShellProps) {
   const pathname = usePathname();

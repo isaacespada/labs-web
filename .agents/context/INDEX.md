@@ -28,5 +28,5 @@
 
 ## 📌 Estado Actual
 
-- **Fase activa:** Capa 5a completada y verificada E2E en `labs-dev` (Pantalla `/brain/assistant` con historial persistente de Telegram Voz y Chat Web, selector de 7 voces neuronales en español + velocidad `0.9x`–`1.2x` + modo de respuesta de audio + botón **Probar voz** en navegador, y enlace **Voz / Asistente** en `BrainShell`). Mapa completo de flujos documentado en `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md` (sección 8).
-- **Regla de avance:** No implementar código de una capa hasta aprobar su diseño en `PRD.md` y `TECH_STACK.md`.
+- **Fase activa:** **Producto Local 100 % Completado** (Capas 1, 2, 3, 3.5, 3.6, 4, 4.5 y 5a verificadas E2E en `labs-dev`). Última capa cerrada: **Capa 4.5 (Pre-venta IA)** con brief opcional `.md`/`.txt` en `LeadRequestForm`, estudio privado `/brain/presales` (estimador editable, candado de rango orientativo privado/opt-in, generador + barra de hotfixes de maqueta visual libre, visor sandboxed Escritorio/Móvil/Ampliar `MockupPreviewFrame`), acceso directo `✨ Pre-venta IA` en `/brain/clients`, y tarjetas `ClientProposalCard` con estimación + maqueta publicada en `/portal`. Mapa completo de flujos documentado en `../labs-brain/.agents/context/BRAIN_ARCHITECTURE.md` (sección 8).
+- **Regla de avance:** No implementar código de una capa o despliegue hasta aprobar su diseño.

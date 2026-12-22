@@ -70,6 +70,7 @@ labs-web/
     │       ├── brain.http.ts
     │       ├── brain.schemas.ts
     │       ├── portal.client.ts
+    │       ├── presales.client.ts
     │       ├── assistant.client.ts
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
@@ -113,11 +114,16 @@ labs-web/
     │   ├── clients/              # Capa 4 (Owner): Gestor comercial de Leads y Clientes contratados
     │   │   ├── ClientProjectAdminCard.tsx
     │   │   └── ClientsAdminPage.tsx
+    │   ├── presales/             # Capa 4.5 (Owner): Estudio Pre-venta IA, editor y visor sandboxed
+    │   │   ├── MockupPreviewFrame.tsx
+    │   │   ├── PresalesProposalEditor.tsx
+    │   │   └── PresalesStudioPage.tsx
     │   ├── assistant/            # Capa 5a (Owner): Historial Telegram Voz, selector/preview de voz y Chat Web
     │   │   ├── VoiceSettingsBar.tsx
     │   │   └── AssistantPage.tsx
-    │   └── portal/               # Capa 4 (Multi-Tenant): Hub de Servicios Contratados (launcher a Venom HQ)
+    │   └── portal/               # Capa 4 + 4.5 (Multi-Tenant): Hub de Servicios + propuestas/maquetas publicadas
     │       ├── PortalShell.tsx
+    │       ├── ClientProposalCard.tsx
     │       └── PortalProjectsPage.tsx
     └── app/                      # Rutas Next.js ultra-finas (solo auth + carga SSR)
         ├── globals.css

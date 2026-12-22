@@ -19,6 +19,7 @@ export const portalBrainClient = {
     company_or_project: string;
     tech_stack: string;
     message: string;
+    brief_md?: string;
   }): Promise<{ received: true; id: string }> =>
     brainRequest(
       '/api/v1/portal/leads',

@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { CheckCircle2, ExternalLink, Plus, RefreshCw, Rocket } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileText, Plus, RefreshCw, Rocket, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -269,6 +269,12 @@ export function ClientsAdminPage() {
                     <span className="font-mono text-xs text-fg-muted">{lead.email}</span>
                     {lead.company_or_project && <StatusBadge>{lead.company_or_project}</StatusBadge>}
                     {lead.tech_stack && <StatusBadge tone="info">{lead.tech_stack}</StatusBadge>}
+                    {lead.brief_md && (
+                      <StatusBadge tone="success">
+                        <FileText className="h-3 w-3" />
+                        Con brief
+                      </StatusBadge>
+                    )}
                   </div>
                   <p className="mt-2 whitespace-pre-line text-sm text-fg-muted">{lead.message}</p>
                   <div className="mt-1 font-mono text-[11px] text-fg-muted">
@@ -276,6 +282,14 @@ export function ClientsAdminPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/brain/presales?leadId=${lead.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-accent/50 bg-accent/10 px-3 py-1.5 text-xs font-medium text-fg transition hover:bg-accent/20"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-accent" />
+                    Pre-venta IA
+                  </Link>
+
                   <select
                     value={lead.status}
                     onChange={(e) =>

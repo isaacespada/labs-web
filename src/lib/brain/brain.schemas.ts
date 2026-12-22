@@ -347,6 +347,7 @@ export const clientLeadSchema = z.object({
   company_or_project: z.string(),
   tech_stack: z.string(),
   message: z.string(),
+  brief_md: z.string().default(''),
   status: clientLeadStatusSchema,
   owner_notes: z.string(),
   converted_project_id: z.string().uuid().nullable(),
