@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { ArrowRight, ExternalLink, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight, ExternalLink, Sparkles, Sword } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { MockupPreviewFrame } from '@/components/presales/MockupPreviewFrame';
@@ -45,10 +45,10 @@ export function PublicPreviewPage({ token }: PublicPreviewPageProps) {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <Layers className="h-4 w-4" />
+              <Sword className="h-4 w-4" />
             </span>
             <div className="leading-tight">
-              <div className="text-sm font-semibold">Isakespada Labs</div>
+              <div className="text-sm font-semibold">EspadaWorks</div>
               <div className="font-mono text-[11px] text-fg-muted">
                 Propuesta de Rediseño y Maqueta Interactiva
               </div>
@@ -71,7 +71,7 @@ export function PublicPreviewPage({ token }: PublicPreviewPageProps) {
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         {loading ? (
           <SurfaceCard className="py-16 text-center text-sm text-fg-muted">
-            Cargando propuesta interactiva de Isakespada Labs...
+            Cargando propuesta interactiva de EspadaWorks...
           </SurfaceCard>
         ) : error || !proposal ? (
           <SurfaceCard className="py-16 text-center space-y-3">
@@ -84,7 +84,7 @@ export function PublicPreviewPage({ token }: PublicPreviewPageProps) {
                 href="/"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-accent-fg"
               >
-                Ir a Isakespada Labs
+                Ir a EspadaWorks
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -147,7 +147,7 @@ export function PublicPreviewPage({ token }: PublicPreviewPageProps) {
                   ¿Te gustaría convertir esta maqueta en tu web o producto real?
                 </div>
                 <p className="mt-0.5 text-xs text-fg-muted">
-                  En Isakespada Labs construimos y evolucionamos software con nuestra fábrica
+                  En EspadaWorks construimos y evolucionamos software con nuestra fábrica
                   autónoma Venom, entregas semanales y calidad verificada.
                 </p>
               </div>
@@ -155,7 +155,7 @@ export function PublicPreviewPage({ token }: PublicPreviewPageProps) {
                 href="/#solicitar"
                 className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-accent-fg hover:opacity-90"
               >
-                Quiero lanzarlo con Isakespada Labs
+                Quiero lanzarlo con EspadaWorks
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </SurfaceCard>

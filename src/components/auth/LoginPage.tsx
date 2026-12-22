@@ -102,7 +102,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col bg-bg text-fg">
       <div className="flex items-center justify-between px-6 py-4">
         <Link href="/" className="text-sm font-semibold">
-          ← Isakespada Labs
+          ← EspadaWorks
         </Link>
         <ThemeToggleButton />
       </div>

@@ -83,7 +83,7 @@ export function MockupPreviewFrame({ html, title }: MockupPreviewFrameProps) {
 
         <div className="overflow-x-auto rounded-xl bg-surface-muted/50 p-2">
           <iframe
-            title={title || 'Maqueta visual de Isakespada Labs'}
+            title={title || 'Maqueta visual de EspadaWorks'}
             srcDoc={guardedHtml}
             sandbox="allow-scripts"
             referrerPolicy="no-referrer"
@@ -96,7 +96,7 @@ export function MockupPreviewFrame({ html, title }: MockupPreviewFrameProps) {
         <div className="fixed inset-0 z-50 flex flex-col bg-black/80 p-4 backdrop-blur-sm">
           <div className="mb-3 flex items-center justify-between text-white">
             <span className="text-sm font-medium">
-              {title || 'Maqueta visual interactiva'} · Isakespada Labs
+              {title || 'Maqueta visual interactiva'} · EspadaWorks
             </span>
             <button
               type="button"

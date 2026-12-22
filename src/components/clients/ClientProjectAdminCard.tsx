@@ -184,7 +184,7 @@ export function ClientProjectAdminCard({ project, onChanged }: ClientProjectAdmi
               </label>
               <input
                 type="url"
-                placeholder="https://gordite.venom.isakespadalabs.com"
+                placeholder="https://gordite.hq.espadaworks.com"
                 value={controlPanelUrl}
                 onChange={(e) => setControlPanelUrl(e.target.value)}
                 className="w-full rounded-lg border border-border bg-bg px-3 py-1.5 text-xs"

@@ -52,7 +52,7 @@ export function BrainDashboardPage() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `isakespadalabs-memory-backup-${dateStr}.json`;
+      anchor.download = `espadaworks-memory-backup-${dateStr}.json`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

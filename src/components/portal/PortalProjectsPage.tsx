@@ -60,7 +60,7 @@ export function PortalProjectsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Tu Portal de Isakespada Labs</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Tu Portal de EspadaWorks</h1>
           <p className="mt-1 text-sm text-fg-muted">
             Sigue el estado de tus solicitudes y accede al Panel de Control privado de tus servicios
             contratados.

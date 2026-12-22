@@ -13,6 +13,7 @@ import {
   Layers,
   Lock,
   ShieldCheck,
+  Sword,
 } from 'lucide-react';
 import Link from 'next/link';
 import { LeadRequestForm } from '@/components/public/LeadRequestForm';
@@ -73,10 +74,10 @@ export function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-border/80 bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent font-mono text-xs font-bold text-accent-fg">
-              IL
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg">
+              <Sword className="h-4 w-4" />
             </span>
-            <span>Isakespada Labs</span>
+            <span>EspadaWorks</span>
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm text-fg-muted md:flex">
@@ -114,7 +115,7 @@ export function LandingPage() {
             Ingeniería agéntica de producción para productos que no se detienen.
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-fg-muted">
-            En <strong className="text-fg">Isakespada Labs</strong> construimos y operamos sistemas
+            En <strong className="text-fg">EspadaWorks</strong> construimos y operamos sistemas
             vivos de desarrollo. Nuestro servicio gestionado principal,{' '}
             <strong className="text-fg">Venom</strong>, se integra con tu proyecto en infraestructura
             aislada para acelerar entregas, reforzar seguridad y darte el control total desde un
@@ -256,7 +257,7 @@ export function LandingPage() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-fg-muted">
-          <span>© {new Date().getFullYear()} Isakespada Labs</span>
+          <span>© {new Date().getFullYear()} EspadaWorks · by Isaac Espada</span>
           <div className="flex items-center gap-4">
             <Link href="/portal" className="hover:text-fg">
               Portal Clientes
