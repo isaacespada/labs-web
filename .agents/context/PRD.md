@@ -1,24 +1,24 @@
-# 🌐 `labs-web` — Documento de Requisitos de Producto (PRD)
+# 🌐 `espadaworks-web` — Documento de Requisitos de Producto (PRD)
 
-> **Especificación viva de la web pública de Isaac Espada Labs, el panel privado de `Labs Brain` (`/brain`) y el futuro portal de clientes gestionados (`/portal`).**
-> **Versión:** 1.0 · **Repositorio:** `isakespadaLabs/espadaworks-web`
+> **Especificación viva de la web pública de EspadaWorks (`espadaworks.com`), el panel privado de `EspadaWorks Brain` (`/brain`) y el portal de clientes gestionados (`/portal`, `/preview/[token]`).**
+> **Versión:** 2.0 (Producción 24/7 + Capa 6 Cerebro Vivo) · **Repositorio:** `isakespadaLabs/espadaworks-web` (carpeta local `labs-web`)
 
 ---
 
 ## 1. Visión del Producto
 
-`labs-web` es la interfaz web unificada de **Isaac Espada Labs**, estructurada en **3 zonas con fronteras de acceso estrictas**:
+`espadaworks-web` es la interfaz web unificada de **EspadaWorks**, estructurada en **3 zonas con fronteras de acceso estrictas**:
 
-1. **Cara Pública (`/`):**
-   - Escaparate comercial de **Isaac Espada Labs**.
-   - Servicio principal inicial: contratación gestionada de **La Churrería** (previa conversación y aprobación manual del owner).
+1. **Cara Pública (`/` y `/preview/[token]`):**
+   - Escaparate comercial de **EspadaWorks** (con emblema oficial `EspadaWorksLogo.tsx` en modo día/noche).
+   - Servicio principal inicial: contratación gestionada de **Venom** (`la-churreria`, previa conversación y aprobación manual del owner) y presentaciones compartibles sin login `/preview/[token]`.
    - Espacio para presentar otros servicios y futuros productos nacidos del laboratorio.
-2. **Panel Privado de `Labs Brain` (`/brain/*` — solo Owner):**
-   - Centro de mando personal del "Yo Duplicado" 24/7, diseñado para operar desde escritorio o móvil sin necesidad de abrir el PC/IDE.
-   - Permite gestionar la **Memoria Viva** en 3 capas (activos/bloques semánticos, conexiones y lecciones aprendidas), monitorizar la salud y cola del motor, lanzar y revisar análisis bajo demanda de enlaces (Capa 2), consultar briefings/alertas del radar 24/7 (Capa 3) y aprobar en 1 clic propuestas/PRs despachados por `labs-brain` hacia `labs-web`, `la-churreria` o el propio `labs-brain`.
+2. **Panel Privado de `EspadaWorks Brain` (`/brain/*` — solo Owner):**
+   - Centro de mando personal del Cerebro Vivo 24/7, diseñado para operar desde escritorio o móvil sin necesidad de abrir el PC/IDE.
+   - Permite gestionar la **Memoria Viva** (Activos, bloques `[AUTO-GIT]`, Working Memory, Memoria Episódica y lecciones aprendidas), monitorizar la salud y cola del motor, lanzar y revisar análisis de enlaces (`/brain/inbox`), consultar briefings del radar (`/brain/radar`), operar Pre-venta IA (`/brain/presales`), y conversar / aprobar acciones dinámicas en `/brain/assistant`.
 3. **Portal Hub de Clientes (`/portal` — Capa 4, multi-tenant aislado):**
-   - Espacio privado ligero donde cada cliente aprobado ve únicamente las fichas de sus servicios contratados con Isakespada Labs y accede en 1 clic a su **Panel de Control aislado de Venom HQ** (`control_panel_url`).
-   - El PRD, las peticiones de cambio, el seguimiento y las aprobaciones de cada proyecto viven exclusivamente dentro de la instancia Venom HQ de ese cliente (nunca duplicados en `labs-web`/`labs-brain`), y el cliente **nunca** accede al código ni al motor de Venom.
+   - Espacio privado ligero donde cada cliente aprobado ve únicamente las fichas de sus servicios contratados con **EspadaWorks** y accede en 1 clic a su **Panel de Control aislado de Venom HQ** (`control_panel_url`), además de revisar propuestas/maquetas publicadas para él.
+   - El PRD, las peticiones de cambio, el seguimiento y las aprobaciones de cada proyecto viven exclusivamente dentro de la instancia Venom HQ de ese cliente (nunca duplicados en `espadaworks-web`/`espadaworks-brain`), y el cliente **nunca** accede al código ni al motor de Venom.
 
 ---
 
@@ -32,9 +32,10 @@
 | **Capa 3.5** | **Backlog de Decisiones (`/brain/backlog`)** | Bandeja con 5 pestañas de estado, filtro por activo, creación manual, descarte con checkbox opcional para guardar regla en `brain_lessons`, editor/generador de **Comanda Venom (0 €)** con copia en 1 clic + `pr_url`, y botones **`Pasar a Backlog`** en `/brain/radar` y `/brain/inbox/[id]`. | ✅ Completada y verificada E2E en `labs-dev` |
 | **Capa 3.6** | **Repos Git en Activos (`[AUTO-GIT]`)** | Tarjeta `AssetReposCard` en `/brain/assets/[slug]` para vincular repositorios Git (`repo_refs`: etiqueta, URL, rama, `local_path` opcional) + botón **Sincronizar Git (0 €)** refrescando en vivo el bloque `[AUTO-GIT]` del Context Pack + corrección global de `DELETE` sin `Content-Type: application/json`. | ✅ Completada y verificada E2E en `labs-dev` |
 | **Capa 4** | **Escaparate Comercial y Hub de Clientes (`/`, `/login`, `/brain/clients`, `/portal`)** | Web comercial de Isakespada Labs (Venom gestionado + sección extensible de Productos/Casos del Laboratorio), registro/login cliente con rol `client` automático, solicitud autenticada con correo bloqueado al JWT (anti-spam + aviso Telegram), gestor Owner `/brain/clients` con conversión en 1 clic (`Activar como Cliente`), y Hub `/portal` multi-tenant con `Mis solicitudes` y enlace `control_panel_url` hacia Venom HQ (sin duplicar PRD ni backlog cliente en Labs). | ✅ Completada y verificada E2E en `labs-dev` |
-| **Capa 4.5** | **Pre-venta IA (`/brain/presales` + `/portal`)** | Brief opcional `.md`/`.txt` en solicitudes (`/`), estudio Owner `/brain/presales` (estimador editable con rango económico privado/opt-in, generador de maqueta visual libre + hotfixes quirúrgicos y visor sandboxed Escritorio/Móvil/Ampliar), atajo `Pre-venta IA` desde `/brain/clients`, y visualización controlada de estimación + maqueta en `/portal`. | ✅ Completada y verificada E2E en `labs-dev` |
-| **Capa 4.6** | **Rediseño Exprés desde URL + `/preview/[token]`** | Pestaña **Desde URL** en `/brain/presales` para auditar webs reales y generar maqueta mejorada en 1 clic, barra `PresalesShareBar` para crear/copiar/revocar enlace sin login para WhatsApp, vista pública `/preview/[token]` (`PublicPreviewPage`) con maqueta + alcance + CTA `/#solicitar`, y guarda `__labsNavGuard` en `MockupPreviewFrame`. | ✅ Completada y verificada E2E en `labs-dev` |
-| **Capa 5a** | **Voz y Asistente (`/brain/assistant`)** | Historial persistente de conversaciones de Telegram Voz y chat directo en web, selector de 7 voces neuronales en español + velocidad + botón **Probar voz** en navegador, y control del modo de audio (`auto` / `always` / `never`). | ✅ Completada y verificada E2E en `labs-dev` |
+| **Capa 4.5** | **Pre-venta IA (`/brain/presales` + `/portal` + STOP)** | Brief opcional `.md`/`.txt`, estudio `/brain/presales` (estimador editable con rango privado/opt-in, generador de maqueta visual libre + hotfixes en modo asíncrono `202` inmune a Cloudflare 100 s, `ActiveTaskBanner.tsx` con botón rojo **Detener proceso** real + recuperación tras `F5`, visor sandboxed Escritorio/Móvil/Ampliar) y publicación controlada en `/portal`. | ✅ Producción 24/7 (`espadaworks.com`) |
+| **Capa 4.6** | **Rediseño Exprés desde URL + `/preview/[token]`** | Pestaña **Desde URL** (`PresalesUrlForm.tsx`) para auditar webs reales y generar maqueta en 1 clic, barra `PresalesShareBar` para crear/copiar/revocar enlace sin login para WhatsApp, vista pública `/preview/[token]` (`PublicPreviewPage`) y guarda `__labsNavGuard` en `MockupPreviewFrame`. | ✅ Producción 24/7 (`espadaworks.com`) |
+| **Capa 5a** | **Voz y Asistente (`/brain/assistant`)** | Historial persistente de conversaciones de Telegram Voz y chat directo en web, selector de 7 voces neuronales en español + velocidad + botón **Probar voz**, y control del modo de audio (`auto` / `always` / `never`). | ✅ Producción 24/7 (`espadaworks.com`) |
+| **Capa 6** | **Cerebro Vivo (`/brain/assistant`)** | `LivingBrainPanel.tsx` (pestañas *Aprobaciones* con filtro pendientes/historial, `WorkingMemoryTab.tsx` editable con creación de bloques y protección anti-sobrescritura, *Memoria Episódica* con borrado y *Reflexionar 0 €*), `AssistantMessageBubble.tsx` (opciones 100 % dinámicas del Cerebro con detección de acciones ya resueltas, botón **Responder** con cita sobre cualquier mensaje, sincronización de canal en sesiones Telegram y limpieza de HTML de comandos rápidos). | ✅ Producción 24/7 (`espadaworks.com`) |
 | **Capa 5b** | **Teléfono Bidireccional en Vivo** | Panel de historial de llamadas telefónicas entrantes/salientes (Twilio/Telnyx + Gemini Live API) y umbrales de alerta telefónica. | ⏳ Planificada |
 
 ---

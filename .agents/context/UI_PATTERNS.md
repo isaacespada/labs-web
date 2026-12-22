@@ -60,9 +60,16 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/public/LeadRequestForm.tsx` (`@tag:ui:component`) — Formulario comercial autenticado con correo bloqueado al JWT verificado (exige cuenta para evitar spam).
    - `src/components/clients/ClientProjectAdminCard.tsx` (`@tag:ui:card`) — Ficha comercial Owner de cliente contratado (`service_name`, `venom_version`, `control_panel_url` y accesos a `/portal`).
    - `src/components/portal/PortalShell.tsx` (`@tag:ui:modal`) — Layout aislado del Hub de Servicios Contratados (`/portal`).
-   - `src/components/assistant/AssistantPage.tsx` (`@tag:ui:panel`) — Historial persistente de Telegram Voz y chat directo en `/brain/assistant`.
+   - `src/components/assistant/AssistantPage.tsx` (`@tag:ui:panel`) — Historial persistente de Telegram Voz y chat directo en `/brain/assistant` con barra de cita (*Reply*), respeto al canal de sesión activo y recarga en vivo de acciones pendientes.
+   - `src/components/assistant/AssistantMessageBubble.tsx` (`@tag:ui:component`) — Burbuja de mensaje con traza de herramientas, botones dinámicos (`approve_action` / `follow_up` / `reject_action`) con estado resuelto atenuado, botón **Responder** y limpieza de HTML heredado.
+   - `src/components/assistant/LivingBrainPanel.tsx` (`@tag:ui:panel`) — Panel de Capa 6 en `/brain/assistant`: pestañas *Aprobaciones* (pendientes/historial), *Working Memory* y *Memoria Episódica* (`0 €`, borrado y Reflexionar ahora).
+   - `src/components/assistant/WorkingMemoryTab.tsx` (`@tag:ui:component`) — Editor de secciones de Working Memory con protección de borradores modificados y formulario para crear nuevos bloques.
    - `src/components/assistant/VoiceSettingsBar.tsx` (`@tag:ui:controls`) — Selector de voz neural española, velocidad, modo de respuesta y reproductor **Probar voz**.
+   - `src/components/presales/ActiveTaskBanner.tsx` (`@tag:ui:component`) — Banner de progreso asíncrono en `/brain/presales` con botón rojo **Detener proceso** real (`AbortSignal`) y recuperación tras `F5`.
    - `src/components/presales/MockupPreviewFrame.tsx` (`@tag:ui:component`) — Visor `<iframe sandbox="allow-scripts">` con guarda `__labsNavGuard`, selector Escritorio/Móvil y pantalla completa para maquetas visuales.
+   - `src/components/presales/PresalesUrlForm.tsx` (`@tag:ui:component`) — Formulario **Desde URL** para prospección saliente y generación de maqueta asíncrona.
+   - `src/components/presales/PresalesProposalsList.tsx` (`@tag:ui:component`) — Lista de propuestas generadas y selección activa en `/brain/presales`.
+   - `src/components/presales/PresalesBudgetBox.tsx` (`@tag:ui:component`) — Editor de rango económico privado (EUR/USD) y control de visibilidad para cliente.
    - `src/components/presales/PresalesShareBar.tsx` (`@tag:ui:card`) — Barra Owner para crear, copiar para WhatsApp, abrir y revocar enlaces de presentación sin login `/preview/[token]`.
    - `src/components/presales/PresalesProposalEditor.tsx` (`@tag:ui:card`) — Editor Owner de estimación pre-venta, rango orientativo privado/opt-in, barra de hotfixes y publicación en `/portal`.
    - `src/components/presales/PresalesStudioPage.tsx` (`@tag:ui:screen`) — Estudio privado `/brain/presales` con generador dual (**Desde URL** y **Desde solicitud**).

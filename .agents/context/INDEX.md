@@ -31,6 +31,6 @@
 
 - **Fase activa:** **PRODUCCIÓN 24/7 EN VIVO — EspadaWorks (`https://espadaworks.com`) + CAPA 6 (Cerebro Vivo)** desplegado en **Hetzner `CX33` + Coolify (`coolify-espadaworks-org`) + Cloudflare** conectado a `https://api.espadaworks.com` y Supabase `espadaworks-prod`.
 - **Novedades recientes en UI:**
-  - **Capa 6 en `/brain/assistant`:** `LivingBrainPanel.tsx` (Aprobaciones *Interrupt-and-Resume*, editor de `Working Memory`, `Memoria Episódica` + botón Reflexionar `0 €`) y badges de traza de herramientas en `AssistantPage.tsx`.
-  - **Pre-venta IA blindada en `/brain/presales`:** polling asíncrono inmune a Cloudflare 100 s, `ActiveTaskBanner.tsx` con botón rojo **Detener proceso** real y recuperación de estado tras recargar (`F5`).
+  - **Capa 6 en `/brain/assistant`:** `LivingBrainPanel.tsx` (Aprobaciones *Interrupt-and-Resume* con historial y cierre de variantes hermanas, `WorkingMemoryTab.tsx` con borrador protegido y creación de secciones, `Memoria Episódica` con borrado y Reflexionar `0 €`), `AssistantMessageBubble.tsx` (opciones 100 % dinámicas con estado resuelto atenuado, botón **Responder** por mensaje con barra de cita en `AssistantPage.tsx`, sincronización de canal en sesiones Telegram y limpieza de HTML de comandos rápidos).
+  - **Pre-venta IA blindada en `/brain/presales`:** polling asíncrono inmune a Cloudflare 100 s, `ActiveTaskBanner.tsx` con botón rojo **Detener proceso** real (`AbortSignal`), recuperación tras recargar (`F5`), y componentes modulares (`PresalesUrlForm.tsx`, `PresalesProposalsList.tsx`, `PresalesBudgetBox.tsx`).
 - **Regla de avance:** Mantener `.agents/context/` sincronizado tras cada capa y verificar `tsc=0`, `eslint=0`, `next build=0`.

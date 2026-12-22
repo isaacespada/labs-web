@@ -1,7 +1,7 @@
-# 🛠️ Stack y Arquitectura Técnica — `labs-web` (TECH_STACK.md)
+# 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
-> **Especificación técnica AI-First y *dogfooding* nativo con La Churrería.**
-> **Versión:** 1.0 (Stack aprobado)
+> **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
+> **Versión:** 2.0 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo)
 
 ---
 
@@ -26,7 +26,7 @@
 | **Estilos y UI** | Tailwind CSS + shadcn/ui + Lucide Icons | Código 100% inspeccionable, máxima precisión con agentes IA e identidad propia de Labs. |
 | **Autenticación y Datos** | `@supabase/supabase-js` + `@supabase/ssr` | Cookies HttpOnly en middleware/Server Components y lecturas protegidas por RLS. |
 | **Validación** | Zod | Formularios y contratos tipados hacia `labs-brain`. |
-| **Hosting** | Vercel Hobby (`isaacespada/labs-web`) | Despliegue continuo sin coste para Capas 1–3; dominio Cloudflare enlazable cuando se compre. |
+| **Hosting** | **Hetzner `CX33` + Coolify (`coolify-espadaworks-org`) + Cloudflare (`espadaworks.com`)** | Next.js 15.5.31 `output: 'standalone'` en Docker multi-stage; 0 € extra, sin restricción comercial de Vercel Hobby y en la misma organización `isakespadaLabs`. |
 
 ---
 
@@ -70,25 +70,27 @@ labs-web/
     │       ├── brain.http.ts
     │       ├── brain.schemas.ts
     │       ├── portal.client.ts
-    │       ├── presales.client.ts
-    │       ├── assistant.client.ts
+    │       ├── presales.client.ts       # Incluye polling asíncrono y cancelación STOP
+    │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
+    │       ├── living-brain.client.ts   # Capa 6: Working Memory, Pending Actions, Episodic, Reflect
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
+    │   │   ├── EspadaWorksLogo.tsx
     │   │   ├── ThemeProvider.tsx
     │   │   ├── ThemeToggleButton.tsx
     │   │   ├── ActionButton.tsx
     │   │   ├── SurfaceCard.tsx
     │   │   ├── StatusBadge.tsx
     │   │   └── DialogModal.tsx
-    │   ├── public/               # Cara pública comercial de Isakespada Labs + formulario de leads
+    │   ├── public/               # Cara pública comercial de EspadaWorks + formulario de leads
     │   │   ├── LeadRequestForm.tsx
     │   │   └── LandingPage.tsx
-    │   ├── auth/                 # Login privado owner
+    │   ├── auth/                 # Login privado owner / clientes
     │   │   └── LoginPage.tsx
-    │   ├── shell/                # Navegación y layout privado de /brain
+    │   ├── shell/                # Navegación y layout privado de /brain (responsive móvil + desktop)
     │   │   └── BrainShell.tsx
-    │   ├── dashboard/            # Salud del motor, presupuesto Free-First y proveedores
+    │   ├── dashboard/            # Salud del motor, presupuesto Free-First y Backup JSON
     │   │   └── BrainDashboardPage.tsx
     │   ├── assets/               # Gestor de Activos, Memoria Viva, Repos Git y Context Pack
     │   │   ├── AssetsListPage.tsx
@@ -114,41 +116,57 @@ labs-web/
     │   ├── clients/              # Capa 4 (Owner): Gestor comercial de Leads y Clientes contratados
     │   │   ├── ClientProjectAdminCard.tsx
     │   │   └── ClientsAdminPage.tsx
-    │   ├── presales/             # Capa 4.5 (Owner): Estudio Pre-venta IA, editor y visor sandboxed
+    │   ├── presales/             # Capas 4.5–4.6 (Owner + Público): Estudio Pre-venta IA, STOP y /preview
+    │   │   ├── ActiveTaskBanner.tsx
     │   │   ├── MockupPreviewFrame.tsx
+    │   │   ├── PresalesBudgetBox.tsx
     │   │   ├── PresalesProposalEditor.tsx
-    │   │   └── PresalesStudioPage.tsx
-    │   ├── assistant/            # Capa 5a (Owner): Historial Telegram Voz, selector/preview de voz y Chat Web
+    │   │   ├── PresalesProposalsList.tsx
+    │   │   ├── PresalesShareBar.tsx
+    │   │   ├── PresalesStudioPage.tsx
+    │   │   ├── PresalesUrlForm.tsx
+    │   │   └── PublicPreviewPage.tsx
+    │   ├── assistant/            # Capas 5a–6 (Owner): Cerebro Vivo, Voz, Opciones Dinámicas y Reply
+    │   │   ├── AssistantMessageBubble.tsx
+    │   │   ├── AssistantPage.tsx
+    │   │   ├── LivingBrainPanel.tsx
     │   │   ├── VoiceSettingsBar.tsx
-    │   │   └── AssistantPage.tsx
-    │   └── portal/               # Capa 4 + 4.5 (Multi-Tenant): Hub de Servicios + propuestas/maquetas publicadas
+    │   │   └── WorkingMemoryTab.tsx
+    │   └── portal/               # Capa 4 + 4.5 (Multi-Tenant): Hub de Servicios + propuestas/maquetas
     │       ├── PortalShell.tsx
     │       ├── ClientProposalCard.tsx
     │       └── PortalProjectsPage.tsx
     └── app/                      # Rutas Next.js ultra-finas (solo auth + carga SSR)
         ├── globals.css
+        ├── icon.jpg              # Favicon oficial EspadaWorks
         ├── layout.tsx
         ├── page.tsx              # Renderiza <LandingPage />
         ├── robots.ts             # Bloquea /brain, /portal y /login en buscadores
         ├── login/
         │   └── page.tsx          # Renderiza <LoginPage />
-        └── brain/
-            ├── layout.tsx        # Verifica getOwnerSession() -> <BrainShell>
-            ├── page.tsx          # Renderiza <BrainDashboardPage />
-            ├── inbox/
-            │   ├── page.tsx      # Renderiza <InboxListPage />
-            │   └── [id]/page.tsx # Renderiza <AnalysisDetailPage />
-            ├── radar/
-            │   └── page.tsx      # Renderiza <RadarPage />
-            ├── backlog/
-            │   └── page.tsx      # Renderiza <BacklogPage />
-            ├── clients/
-            │   └── page.tsx      # Renderiza <ClientsAdminPage />
-            ├── assets/
-            │   ├── page.tsx      # Renderiza <AssetsListPage />
-            │   └── [slug]/page.tsx # Renderiza <AssetDetailPage />
-            └── jobs/
-                └── page.tsx      # Renderiza <JobsListPage />
+        ├── preview/
+        │   └── [token]/page.tsx  # Renderiza <PublicPreviewPage /> (sin login, WhatsApp)
+        ├── brain/
+        │   ├── layout.tsx        # Verifica getOwnerSession() -> <BrainShell>
+        │   ├── page.tsx          # Renderiza <BrainDashboardPage />
+        │   ├── assistant/
+        │   │   └── page.tsx      # Renderiza <AssistantPage />
+        │   ├── presales/
+        │   │   └── page.tsx      # Renderiza <PresalesStudioPage />
+        │   ├── inbox/
+        │   │   ├── page.tsx      # Renderiza <InboxListPage />
+        │   │   └── [id]/page.tsx # Renderiza <AnalysisDetailPage />
+        │   ├── radar/
+        │   │   └── page.tsx      # Renderiza <RadarPage />
+        │   ├── backlog/
+        │   │   └── page.tsx      # Renderiza <BacklogPage />
+        │   ├── clients/
+        │   │   └── page.tsx      # Renderiza <ClientsAdminPage />
+        │   ├── assets/
+        │   │   ├── page.tsx      # Renderiza <AssetsListPage />
+        │   │   └── [slug]/page.tsx # Renderiza <AssetDetailPage />
+        │   └── jobs/
+        │       └── page.tsx      # Renderiza <JobsListPage />
         └── portal/               # Capa 4: Hub Multi-Tenant protegido SSR (launcher a Venom HQ)
             ├── layout.tsx        # Verifica getAuthenticatedSession() -> <PortalShell>
             └── page.tsx          # Renderiza <PortalProjectsPage />
@@ -158,6 +176,6 @@ labs-web/
 
 ## 5. Riesgos Técnicos y Restricciones Conocidas
 
-1. **Vercel Hobby y uso comercial:** restringido a uso personal/no comercial. Sirve para Capas 1–3; antes de comercializar servicios y abrir `/portal` en Capa 4, migrar a Vercel Pro (20 USD/mes) o Cloudflare Pages/Workers.
-2. **Contratos entre dos repositorios:** rutas de `labs-brain` versionadas (`/api/v1/...`) y validadas con Zod en `src/lib/brain/`.
+1. **Variables `NEXT_PUBLIC_*` en Coolify:** deben marcarse como *Available at Buildtime* en Coolify para quedar embebidas en el bundle standalone de Next.js (`NODE_ENV` solo *Runtime* para no omitir `devDependencies` durante `next build`).
+2. **Contratos entre dos repositorios:** rutas de `espadaworks-brain` versionadas (`/api/v1/...`) y validadas con Zod en `src/lib/brain/`.
 3. **Separación estética:** layout de `/` (marca pública) y `/brain` (panel operativo) completamente desacoplados.
