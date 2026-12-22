@@ -1,7 +1,7 @@
 # 🌐 `labs-web` — Documento de Requisitos de Producto (PRD)
 
 > **Especificación viva de la web pública de Isaac Espada Labs, el panel privado de `Labs Brain` (`/brain`) y el futuro portal de clientes gestionados (`/portal`).**
-> **Versión:** 1.0 (Capa 1 alineada — lista para aprobación final antes de implementar) · **Repositorio:** `isaacespada/labs-web`
+> **Versión:** 1.0 · **Repositorio:** `isakespadaLabs/espadaworks-web`
 
 ---
 
