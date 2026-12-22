@@ -64,6 +64,7 @@ export function PresalesProposalEditor({
 
   const [saving, setSaving] = useState(false);
   const [generatingMockup, setGeneratingMockup] = useState(false);
+  const [mockupStage, setMockupStage] = useState<string | null>(null);
   const [applyingHotfix, setApplyingHotfix] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -109,13 +110,15 @@ export function PresalesProposalEditor({
 
   async function handleGenerateMockup() {
     setGeneratingMockup(true);
+    setMockupStage('Diseñando dirección creativa...');
     try {
-      const updated = await presalesApi.generateMockup(proposal.id, designHint);
-      onUpdated(updated, 'Maqueta visual interactiva generada.');
+      const updated = await presalesApi.generateMockup(proposal.id, designHint, setMockupStage);
+      onUpdated(updated, 'Prototipo visual interactivo generado.');
     } catch (err) {
       onError(err instanceof Error ? err.message : 'No se pudo generar la maqueta visual');
     } finally {
       setGeneratingMockup(false);
+      setMockupStage(null);
     }
   }
 
@@ -123,13 +126,14 @@ export function PresalesProposalEditor({
     if (hotfixText.trim().length < 3) return;
     setApplyingHotfix(true);
     try {
-      const updated = await presalesApi.applyMockupHotfix(proposal.id, hotfixText);
+      const updated = await presalesApi.applyMockupHotfix(proposal.id, hotfixText, setMockupStage);
       setHotfixText('');
       onUpdated(updated, 'Hotfix aplicado sobre la maqueta manteniendo el resto del diseño.');
     } catch (err) {
       onError(err instanceof Error ? err.message : 'No se pudo aplicar el hotfix');
     } finally {
       setApplyingHotfix(false);
+      setMockupStage(null);
     }
   }
 
@@ -219,13 +223,9 @@ export function PresalesProposalEditor({
               <Save className="h-3.5 w-3.5" />
               Guardar
             </ActionButton>
-            <ActionButton
-              variant="secondary"
-              loading={generatingMockup}
-              onClick={() => void handleGenerateMockup()}
-            >
+            <ActionButton variant="secondary" loading={generatingMockup} onClick={() => void handleGenerateMockup()}>
               <Palette className="h-3.5 w-3.5" />
-              {proposal.mockup_html ? 'Regenerar maqueta' : 'Generar maqueta (0 €)'}
+              {generatingMockup ? (mockupStage || 'Generando...') : proposal.mockup_html ? 'Regenerar maqueta' : 'Generar maqueta'}
             </ActionButton>
             <ActionButton loading={publishing} onClick={() => void handlePublishToggle()}>
               <Globe className="h-3.5 w-3.5" />
@@ -433,12 +433,8 @@ export function PresalesProposalEditor({
               placeholder="Pedir hotfix sobre esta maqueta (ej. cambia a modo claro, añade a Shanks y cambia el botón a 'Siguiente Pirata')..."
               className="flex-1 bg-transparent px-1 text-xs outline-none"
             />
-            <ActionButton
-              type="submit"
-              loading={applyingHotfix}
-              disabled={hotfixText.trim().length < 3}
-            >
-              Aplicar hotfix (0 €)
+            <ActionButton type="submit" loading={applyingHotfix} disabled={hotfixText.trim().length < 3}>
+              {applyingHotfix ? (mockupStage || 'Aplicando...') : 'Aplicar hotfix'}
             </ActionButton>
           </form>
 

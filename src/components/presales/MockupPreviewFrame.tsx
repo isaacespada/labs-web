@@ -9,7 +9,7 @@
 import { Maximize2, Monitor, Smartphone, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-const IFRAME_NAV_GUARD = `<script>(function(){if(window.__labsNavGuard)return;window.__labsNavGuard=true;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;e.preventDefault();var h=a.getAttribute('href')||'';if(h.length>1&&h.charAt(0)==='#'){var el=document.getElementById(h.slice(1));if(el)el.scrollIntoView({behavior:'smooth'});}},true);document.addEventListener('submit',function(e){e.preventDefault();},true);})();</script>`;
+const IFRAME_NAV_GUARD = `<script>(function(){if(window.__labsNavGuard)return;window.__labsNavGuard=true;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'';if(!e.defaultPrevented){e.preventDefault();if(h.length>1&&h.charAt(0)==='#'){var el=document.getElementById(h.slice(1));if(el)el.scrollIntoView({behavior:'smooth'});}}},false);document.addEventListener('submit',function(e){e.preventDefault();},false);})();</script>`;
 
 function injectNavGuard(rawHtml: string): string {
   if (rawHtml.includes('__labsNavGuard')) return rawHtml;

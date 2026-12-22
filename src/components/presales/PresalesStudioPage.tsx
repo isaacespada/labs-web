@@ -40,6 +40,7 @@ export function PresalesStudioPage() {
 
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [progressStage, setProgressStage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -134,16 +135,20 @@ export function PresalesStudioPage() {
     e.preventDefault();
     if (!websiteUrl.trim()) return;
     setGenerating(true);
+    setProgressStage('Iniciando auditoría web...');
     setError(null);
     setNotice(null);
     try {
-      const res = await presalesApi.generateFromUrl({
-        website_url: websiteUrl.trim(),
-        owner_note: urlOwnerNote.trim(),
-        budget_currency: currency,
-        confidential_mode: confidentialMode,
-        auto_generate_mockup: autoGenerateMockup,
-      });
+      const res = await presalesApi.generateFromUrl(
+        {
+          website_url: websiteUrl.trim(),
+          owner_note: urlOwnerNote.trim(),
+          budget_currency: currency,
+          confidential_mode: confidentialMode,
+          auto_generate_mockup: autoGenerateMockup,
+        },
+        (stage) => setProgressStage(stage),
+      );
       setLeads((prev) => [res.lead, ...prev]);
       setProposals((prev) => [res.proposal, ...prev]);
       setSelectedLeadId(res.lead.id);
@@ -153,12 +158,13 @@ export function PresalesStudioPage() {
       setNotice(
         res.mockupWarning
           ? `Web analizada (${res.extractionQuality}) y estimación creada. Aviso maqueta: ${res.mockupWarning}`
-          : `Web analizada (${res.extractionQuality}), estimación y maqueta rediseñada listas.`,
+          : `Web analizada (${res.extractionQuality}), estimación y prototipo interactivo listos.`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo analizar la URL');
     } finally {
       setGenerating(false);
+      setProgressStage(null);
     }
   }
 
@@ -277,7 +283,7 @@ export function PresalesStudioPage() {
                 </div>
                 <ActionButton type="submit" loading={generating} className="w-full">
                   <Sparkles className="h-4 w-4" />
-                  {generating ? 'Analizando y diseñando...' : 'Auditar web y crear maqueta (0 €)'}
+                  {generating ? (progressStage || 'Analizando y diseñando...') : 'Auditar web y crear maqueta'}
                 </ActionButton>
               </form>
             ) : leads.length === 0 ? (
@@ -357,7 +363,7 @@ export function PresalesStudioPage() {
 
                 <ActionButton type="submit" loading={generating} className="w-full">
                   <Sparkles className="h-4 w-4" />
-                  {generating ? 'Estimando...' : 'Generar Estimación IA (0 €)'}
+                  {generating ? 'Estimando...' : 'Generar Estimación IA'}
                 </ActionButton>
               </form>
             )}
