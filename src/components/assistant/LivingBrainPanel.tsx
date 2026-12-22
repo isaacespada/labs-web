@@ -2,12 +2,22 @@
  * @file LivingBrainPanel.tsx
  * @module assistant
  * @tags @tag:ui:panel @tag:flow:living-brain
- * @summary Panel de control de Capa 6: Aprobaciones Interrupt-and-Resume, Working Memory editable y Memoria Episódica 0 €.
+ * @summary Panel de control de Cerebro Vivo: Aprobaciones Interrupt-and-Resume + historial, Working Memory editable y Memoria Episódica 0 €.
  */
 'use client';
 
-import { Brain, Check, Clock, Save, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  Brain,
+  Check,
+  Clock,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -17,6 +27,7 @@ import {
   type PendingAction,
   type WorkingMemorySection,
 } from '@/lib/brain/living-brain.client';
+import { WorkingMemoryTab } from './WorkingMemoryTab';
 
 interface LivingBrainPanelProps {
   activeConversationId: string | null;
@@ -24,40 +35,75 @@ interface LivingBrainPanelProps {
   onActionExecuted: (summaryMd: string) => void;
 }
 
+const STATUS_TONE: Record<PendingAction['status'], 'warning' | 'success' | 'danger' | 'neutral' | 'info'> = {
+  pending: 'warning',
+  approved: 'info',
+  executed: 'success',
+  rejected: 'neutral',
+  failed: 'danger',
+  expired: 'neutral',
+};
+
 export function LivingBrainPanel({
   activeConversationId,
   refreshSignal,
   onActionExecuted,
 }: LivingBrainPanelProps) {
   const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic'>('approvals');
-  const [pending, setPending] = useState<PendingAction[]>([]);
+  const [approvalFilter, setApprovalFilter] = useState<'pending' | 'all'>('pending');
+  const [actions, setActions] = useState<PendingAction[]>([]);
   const [sections, setSections] = useState<WorkingMemorySection[]>([]);
   const [episodic, setEpisodic] = useState<EpisodicMemoryItem[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [dirtyKeys, setDirtyKeys] = useState<Set<string>>(new Set());
+  const dirtyKeysRef = useRef<Set<string>>(new Set());
+
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reflecting, setReflecting] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
     try {
       const [p, w, e] = await Promise.all([
-        livingBrainApi.listPendingActions('pending'),
+        livingBrainApi.listPendingActions(approvalFilter),
         livingBrainApi.listWorkingMemory(),
         livingBrainApi.listEpisodicMemory(),
       ]);
-      setPending(p);
+      setLoadError(null);
+      setActions(p);
       setSections(w);
       setEpisodic(e);
-      setDrafts(Object.fromEntries(w.map((s) => [s.section_key, s.content_md])));
-    } catch {
-      // Si aún no se ejecutó el SQL incremental en Supabase, evita romper el chat principal
+      setDrafts((prev) => {
+        const next = { ...prev };
+        for (const sec of w) {
+          if (!dirtyKeysRef.current.has(sec.section_key)) {
+            next[sec.section_key] = sec.content_md;
+          }
+        }
+        return next;
+      });
+    } catch (err) {
+      setLoadError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo cargar Cerebro Vivo (verifica que ejecutaste scratch/update_layer6_living_brain.sql en Supabase).',
+      );
     }
-  }, []);
+  }, [approvalFilter]);
 
   useEffect(() => {
     void loadAll();
   }, [loadAll, refreshSignal]);
+
+  function handleDraftChange(sectionKey: string, value: string) {
+    setDrafts((prev) => ({ ...prev, [sectionKey]: value }));
+    const nextDirty = new Set(dirtyKeysRef.current);
+    nextDirty.add(sectionKey);
+    dirtyKeysRef.current = nextDirty;
+    setDirtyKeys(nextDirty);
+  }
 
   async function handleApprove(id: string) {
     setBusyId(id);
@@ -81,6 +127,7 @@ export function LivingBrainPanel({
     try {
       const res = await livingBrainApi.rejectAction(id);
       setNotice(res.summaryMd);
+      onActionExecuted(res.summaryMd);
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cancelando la acción');
@@ -98,10 +145,52 @@ export function LivingBrainPanel({
         content_md: drafts[sec.section_key] ?? sec.content_md,
         is_permanent: sec.is_permanent,
       });
+      const nextDirty = new Set(dirtyKeysRef.current);
+      nextDirty.delete(sec.section_key);
+      dirtyKeysRef.current = nextDirty;
+      setDirtyKeys(nextDirty);
       setNotice(`Working Memory actualizada (${sec.title}).`);
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar la sección');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleCreateSection(payload: {
+    section_key: string;
+    title: string;
+    content_md: string;
+    is_permanent: boolean;
+  }): Promise<boolean> {
+    setBusyId('__create__');
+    setError(null);
+    try {
+      await livingBrainApi.saveWorkingMemory(payload.section_key, {
+        title: payload.title,
+        content_md: payload.content_md,
+        is_permanent: payload.is_permanent,
+      });
+      setNotice(`Sección "${payload.title}" añadida a Working Memory.`);
+      await loadAll();
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo crear la sección');
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDeleteEpisodic(id: string) {
+    setBusyId(id);
+    setError(null);
+    try {
+      await livingBrainApi.deleteEpisodicMemory(id);
+      setEpisodic((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo borrar el recuerdo');
     } finally {
       setBusyId(null);
     }
@@ -124,20 +213,20 @@ export function LivingBrainPanel({
     }
   }
 
+  const pendingCount = actions.filter((a) => a.status === 'pending').length;
+
   return (
     <SurfaceCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Brain className="h-4 w-4 text-accent" />
-          <h2 className="text-sm font-semibold">Cerebro Vivo · Capa 6</h2>
-          {pending.length > 0 && (
-            <StatusBadge tone="warning">{pending.length} pendiente(s)</StatusBadge>
-          )}
+          <h2 className="text-sm font-semibold">Cerebro Vivo</h2>
+          {pendingCount > 0 && <StatusBadge tone="warning">{pendingCount} pendiente(s)</StatusBadge>}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              ['approvals', `Aprobaciones (${pending.length})`],
+              ['approvals', `Aprobaciones (${actions.length})`],
               ['memory', `Working Memory (${sections.length})`],
               ['episodic', `Memoria Episódica (${episodic.length})`],
             ] as const
@@ -158,6 +247,23 @@ export function LivingBrainPanel({
         </div>
       </div>
 
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1.5">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            {loadError}
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadAll()}
+            className="inline-flex items-center gap-1 rounded border border-amber-500/40 px-2 py-0.5 text-[11px] hover:bg-amber-500/15"
+          >
+            <RefreshCw className="h-3 w-3" />
+            Reintentar
+          </button>
+        </div>
+      )}
+
       {error && (
         <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500">
           {error}
@@ -170,25 +276,53 @@ export function LivingBrainPanel({
       )}
 
       {tab === 'approvals' && (
-        <div className="space-y-2">
-          {pending.length === 0 ? (
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-1.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setApprovalFilter('pending')}
+              className={`rounded-md px-2 py-0.5 ${
+                approvalFilter === 'pending'
+                  ? 'bg-surface-muted font-semibold text-fg'
+                  : 'text-fg-muted hover:text-fg'
+              }`}
+            >
+              Pendientes
+            </button>
+            <button
+              type="button"
+              onClick={() => setApprovalFilter('all')}
+              className={`rounded-md px-2 py-0.5 ${
+                approvalFilter === 'all'
+                  ? 'bg-surface-muted font-semibold text-fg'
+                  : 'text-fg-muted hover:text-fg'
+              }`}
+            >
+              Historial completo
+            </button>
+          </div>
+
+          {actions.length === 0 ? (
             <p className="text-xs text-fg-muted">
-              No hay acciones externas ni de pago esperando aprobación. Las lecturas e introspección
-              corren automáticamente a 0 €.
+              {approvalFilter === 'pending'
+                ? 'No hay acciones externas ni de pago esperando aprobación. Las lecturas corren automáticamente a 0 €.'
+                : 'Aún no hay historial de acciones aprobadas o rechazadas.'}
             </p>
           ) : (
-            pending.map((item) => (
+            actions.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/35 bg-amber-500/5 p-3"
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 ${
+                  item.status === 'pending'
+                    ? 'border-amber-500/35 bg-amber-500/5'
+                    : 'border-border bg-bg'
+                }`}
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-amber-500" />
                     <span className="font-mono text-[11px] text-fg-muted">{item.tool_name}</span>
-                    <StatusBadge tone={item.risk_level === 'high' ? 'danger' : 'warning'}>
-                      riesgo {item.risk_level}
-                    </StatusBadge>
+                    <StatusBadge tone={STATUS_TONE[item.status]}>{item.status}</StatusBadge>
                     {item.estimated_cost_usd > 0 && (
                       <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400">
                         ≈ ${item.estimated_cost_usd.toFixed(2)} USD
@@ -196,26 +330,31 @@ export function LivingBrainPanel({
                     )}
                   </div>
                   <p className="text-xs font-medium text-fg">{item.summary_es}</p>
+                  {item.error_message && (
+                    <p className="text-[11px] text-red-500">Error: {item.error_message}</p>
+                  )}
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <ActionButton
-                    type="button"
-                    loading={busyId === item.id}
-                    onClick={() => void handleApprove(item.id)}
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                    Aprobar y ejecutar
-                  </ActionButton>
-                  <ActionButton
-                    type="button"
-                    variant="secondary"
-                    disabled={busyId === item.id}
-                    onClick={() => void handleReject(item.id)}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                    Cancelar
-                  </ActionButton>
-                </div>
+                {item.status === 'pending' && (
+                  <div className="flex items-center gap-1.5">
+                    <ActionButton
+                      type="button"
+                      loading={busyId === item.id}
+                      onClick={() => void handleApprove(item.id)}
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      Aprobar y ejecutar
+                    </ActionButton>
+                    <ActionButton
+                      type="button"
+                      variant="secondary"
+                      disabled={busyId === item.id}
+                      onClick={() => void handleReject(item.id)}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Cancelar
+                    </ActionButton>
+                  </div>
+                )}
               </div>
             ))
           )}
@@ -223,37 +362,15 @@ export function LivingBrainPanel({
       )}
 
       {tab === 'memory' && (
-        <div className="grid gap-3 md:grid-cols-2">
-          {sections.map((sec) => (
-            <div key={sec.section_key} className="space-y-1.5 rounded-lg border border-border bg-bg p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-semibold">{sec.title}</div>
-                <span className="font-mono text-[10px] text-fg-muted">
-                  {sec.is_permanent ? 'permanente' : '30d'} · {sec.updated_by}
-                </span>
-              </div>
-              <textarea
-                rows={3}
-                value={drafts[sec.section_key] ?? ''}
-                onChange={(e) =>
-                  setDrafts((prev) => ({ ...prev, [sec.section_key]: e.target.value }))
-                }
-                className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs leading-relaxed"
-              />
-              <div className="flex justify-end">
-                <ActionButton
-                  type="button"
-                  variant="secondary"
-                  loading={busyId === sec.section_key}
-                  onClick={() => void handleSaveSection(sec)}
-                >
-                  <Save className="h-3 w-3" />
-                  Guardar
-                </ActionButton>
-              </div>
-            </div>
-          ))}
-        </div>
+        <WorkingMemoryTab
+          sections={sections}
+          drafts={drafts}
+          dirtyKeys={dirtyKeys}
+          busyKey={busyId}
+          onDraftChange={handleDraftChange}
+          onSaveSection={(sec) => void handleSaveSection(sec)}
+          onCreateSection={handleCreateSection}
+        />
       )}
 
       {tab === 'episodic' && (
@@ -275,28 +392,48 @@ export function LivingBrainPanel({
           </div>
           {episodic.length === 0 ? (
             <p className="text-xs text-fg-muted">
-              Aún no hay recuerdos episódicos consolidados. Se generan automáticamente cada 4 turnos
-              o al pulsar Reflexionar.
+              Aún no hay recuerdos episódicos consolidados. Se generan automáticamente cada 4 turnos,
+              en el barrido periódico (12 h) o al pulsar Reflexionar.
             </p>
           ) : (
             <div className="space-y-1.5">
-              {episodic.slice(0, 10).map((item) => (
-                <div key={item.id} className="rounded-lg border border-border bg-bg p-2.5 text-xs">
-                  <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px] text-fg-muted">
-                    <StatusBadge tone={item.importance === 'critical' || item.importance === 'high' ? 'info' : 'neutral'}>
-                      {item.kind}
-                    </StatusBadge>
-                    <span>{new Date(item.created_at).toLocaleDateString('es-ES')}</span>
-                    {item.expires_at ? (
-                      <span className="inline-flex items-center gap-0.5">
-                        <Clock className="h-3 w-3" /> caduca{' '}
-                        {new Date(item.expires_at).toLocaleDateString('es-ES')}
-                      </span>
-                    ) : (
-                      <span>permanente</span>
-                    )}
+              {episodic.slice(0, 12).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start justify-between gap-2 rounded-lg border border-border bg-bg p-2.5 text-xs"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px] text-fg-muted">
+                      <StatusBadge
+                        tone={
+                          item.importance === 'critical' || item.importance === 'high'
+                            ? 'info'
+                            : 'neutral'
+                        }
+                      >
+                        {item.kind}
+                      </StatusBadge>
+                      <span>{new Date(item.created_at).toLocaleDateString('es-ES')}</span>
+                      {item.expires_at ? (
+                        <span className="inline-flex items-center gap-0.5">
+                          <Clock className="h-3 w-3" /> caduca{' '}
+                          {new Date(item.expires_at).toLocaleDateString('es-ES')}
+                        </span>
+                      ) : (
+                        <span>permanente</span>
+                      )}
+                    </div>
+                    <p className="leading-relaxed text-fg">{item.summary_md}</p>
                   </div>
-                  <p className="leading-relaxed text-fg">{item.summary_md}</p>
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => void handleDeleteEpisodic(item.id)}
+                    title="Borrar recuerdo"
+                    className="rounded p-1 text-fg-muted hover:text-red-500 disabled:opacity-40"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               ))}
             </div>

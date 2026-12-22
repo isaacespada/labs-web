@@ -85,6 +85,13 @@ export const livingBrainApi = {
   listEpisodicMemory: (): Promise<EpisodicMemoryItem[]> =>
     brainRequest('/api/v1/living-brain/episodic-memory', z.array(episodicMemorySchema)),
 
+  deleteEpisodicMemory: (id: string): Promise<{ deleted: true; id: string }> =>
+    brainRequest(
+      `/api/v1/living-brain/episodic-memory/${encodeURIComponent(id)}`,
+      z.object({ deleted: z.literal(true), id: z.string() }),
+      { method: 'DELETE' },
+    ),
+
   triggerReflect: (conversationId: string) =>
     brainRequest(
       `/api/v1/living-brain/reflect/${encodeURIComponent(conversationId)}`,
