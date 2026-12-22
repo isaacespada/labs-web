@@ -134,24 +134,38 @@ export const assistantApi = {
       body: JSON.stringify({ channel: 'web', external_chat_id: 'owner-web' }),
     }),
 
-  sendWebMessage: (message: string, replyToMessageId?: string) =>
+  sendWebMessage: (
+    message: string,
+    opts?: {
+      channel?: 'telegram' | 'web' | 'phone';
+      externalChatId?: string;
+      replyToMessageId?: string;
+    },
+  ) =>
     brainRequest('/api/v1/assistant/messages', assistantTurnResponseSchema, {
       method: 'POST',
       body: JSON.stringify({
         message,
-        channel: 'web',
-        external_chat_id: 'owner-web',
-        ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
+        channel: opts?.channel ?? 'web',
+        external_chat_id: opts?.externalChatId ?? 'owner-web',
+        ...(opts?.replyToMessageId ? { reply_to_message_id: opts.replyToMessageId } : {}),
       }),
     }),
 
-  selectMessageOption: (messageId: string, index: number) =>
+  selectMessageOption: (
+    messageId: string,
+    index: number,
+    opts?: { channel?: 'telegram' | 'web' | 'phone'; externalChatId?: string },
+  ) =>
     brainRequest(
       `/api/v1/assistant/messages/${encodeURIComponent(messageId)}/options/${index}`,
       optionSelectionResponseSchema,
       {
         method: 'POST',
-        body: JSON.stringify({ channel: 'web', external_chat_id: 'owner-web' }),
+        body: JSON.stringify({
+          channel: opts?.channel ?? 'web',
+          external_chat_id: opts?.externalChatId ?? 'owner-web',
+        }),
       },
     ),
 };

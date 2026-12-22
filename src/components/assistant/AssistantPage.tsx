@@ -15,6 +15,7 @@ import {
   type AssistantMessage,
   type SpanishVoicePreset,
 } from '@/lib/brain/assistant.client';
+import { livingBrainApi } from '@/lib/brain/living-brain.client';
 import { AssistantMessageBubble } from './AssistantMessageBubble';
 import { LivingBrainPanel } from './LivingBrainPanel';
 import { VoiceSettingsBar } from './VoiceSettingsBar';
@@ -31,6 +32,7 @@ export function AssistantPage() {
   const [voices, setVoices] = useState<SpanishVoicePreset[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
+  const [activePendingIds, setActivePendingIds] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState('');
   const [replyTarget, setReplyTarget] = useState<AssistantMessage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,12 +44,14 @@ export function AssistantPage() {
     setLoading(true);
     setError(null);
     try {
-      const [list, voiceCatalog] = await Promise.all([
+      const [list, voiceCatalog, pendingList] = await Promise.all([
         assistantApi.listConversations(),
         assistantApi.listVoices(),
+        livingBrainApi.listPendingActions('pending').catch(() => []),
       ]);
       setConversations(list);
       setVoices(voiceCatalog);
+      setActivePendingIds(new Set(pendingList.map((p) => p.id)));
       const nextId =
         preferredId && list.some((c) => c.id === preferredId)
           ? preferredId
@@ -97,6 +101,21 @@ export function AssistantPage() {
     }
   }
 
+  const selectedConv = conversations.find((c) => c.id === selectedId) ?? null;
+
+  function resolveActiveTarget(): {
+    channel: 'telegram' | 'web' | 'phone';
+    externalChatId: string;
+  } {
+    if (selectedConv?.is_active) {
+      return {
+        channel: selectedConv.channel,
+        externalChatId: selectedConv.external_chat_id,
+      };
+    }
+    return { channel: 'web', externalChatId: 'owner-web' };
+  }
+
   async function handleSend(textOverride?: string, explicitReplyId?: string) {
     const text = (textOverride ?? draft).trim();
     if (!text || sending) return;
@@ -104,7 +123,11 @@ export function AssistantPage() {
     setError(null);
     try {
       const replyId = explicitReplyId ?? replyTarget?.id;
-      const res = await assistantApi.sendWebMessage(text, replyId);
+      const target = resolveActiveTarget();
+      const res = await assistantApi.sendWebMessage(text, {
+        ...target,
+        replyToMessageId: replyId,
+      });
       setDraft('');
       setReplyTarget(null);
       await loadConversations(res.conversation.id);
@@ -125,7 +148,8 @@ export function AssistantPage() {
     setSending(true);
     setError(null);
     try {
-      const res = await assistantApi.selectMessageOption(messageId, index);
+      const target = resolveActiveTarget();
+      const res = await assistantApi.selectMessageOption(messageId, index, target);
       setReplyTarget(null);
       const convId =
         res.kind === 'follow_up_turn' ? res.turn.conversation.id : res.conversationId;
@@ -137,8 +161,6 @@ export function AssistantPage() {
       setSending(false);
     }
   }
-
-  const selectedConv = conversations.find((c) => c.id === selectedId) ?? null;
 
   return (
     <div className="space-y-6">
@@ -285,6 +307,7 @@ export function AssistantPage() {
                   key={msg.id}
                   message={msg}
                   channel={selectedConv?.channel ?? null}
+                  activePendingIds={activePendingIds}
                   sending={sending}
                   onReply={setReplyTarget}
                   onSelectOption={(mId, idx, legacy) => void handleSelectOption(mId, idx, legacy)}

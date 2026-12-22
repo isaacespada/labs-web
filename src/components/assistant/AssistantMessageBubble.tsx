@@ -11,6 +11,7 @@ import type { AssistantMessage } from '@/lib/brain/assistant.client';
 interface DisplayOption {
   label: string;
   kind: 'approve_action' | 'reject_action' | 'follow_up';
+  actionId?: string;
   legacyPrompt?: string;
 }
 
@@ -27,7 +28,11 @@ function parseMessageOptions(actionTaken: Record<string, unknown> | null): Displ
         label &&
         (kind === 'approve_action' || kind === 'reject_action' || kind === 'follow_up')
       ) {
-        out.push({ label, kind });
+        out.push({
+          label,
+          kind,
+          actionId: typeof rec.action_id === 'string' ? rec.action_id : undefined,
+        });
       }
     }
     return out;
@@ -49,6 +54,7 @@ function parseMessageOptions(actionTaken: Record<string, unknown> | null): Displ
 interface AssistantMessageBubbleProps {
   message: AssistantMessage;
   channel: 'telegram' | 'web' | 'phone' | null;
+  activePendingIds: Set<string>;
   sending: boolean;
   onReply: (message: AssistantMessage) => void;
   onSelectOption: (messageId: string, index: number, legacyPrompt?: string) => void;
@@ -57,6 +63,7 @@ interface AssistantMessageBubbleProps {
 export function AssistantMessageBubble({
   message: msg,
   channel,
+  activePendingIds,
   sending,
   onReply,
   onSelectOption,
@@ -67,6 +74,11 @@ export function AssistantMessageBubble({
       ? msg.action_taken.type
       : null;
   const options = !isUser ? parseMessageOptions(msg.action_taken) : [];
+  const approveIds = options
+    .filter((o) => o.kind === 'approve_action' && o.actionId)
+    .map((o) => o.actionId as string);
+  const anyApproveStillPending =
+    approveIds.length === 0 || approveIds.some((id) => activePendingIds.has(id));
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
@@ -157,8 +169,17 @@ export function AssistantMessageBubble({
             {options.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1 font-sans">
                 {options.map((opt, idx) => {
-                  const styleClass =
-                    opt.kind === 'approve_action'
+                  const isResolved =
+                    (opt.kind === 'approve_action' &&
+                      Boolean(opt.actionId) &&
+                      !activePendingIds.has(opt.actionId as string)) ||
+                    (opt.kind === 'reject_action' &&
+                      ((Boolean(opt.actionId) &&
+                        !activePendingIds.has(opt.actionId as string)) ||
+                        (approveIds.length > 0 && !anyApproveStillPending)));
+                  const styleClass = isResolved
+                    ? 'border-border bg-surface text-fg-muted line-through opacity-50 cursor-not-allowed'
+                    : opt.kind === 'approve_action'
                       ? 'border-success/50 bg-success/10 text-fg hover:bg-success hover:text-white'
                       : opt.kind === 'reject_action'
                         ? 'border-danger/40 bg-danger/10 text-danger hover:bg-danger hover:text-white'
@@ -167,7 +188,8 @@ export function AssistantMessageBubble({
                     <button
                       key={`${msg.id}-opt-${idx}`}
                       type="button"
-                      disabled={sending}
+                      disabled={sending || isResolved}
+                      title={isResolved ? 'Acción ya resuelta' : undefined}
                       onClick={() => onSelectOption(msg.id, idx, opt.legacyPrompt)}
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${styleClass}`}
                     >
