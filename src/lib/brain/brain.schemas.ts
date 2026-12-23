@@ -199,6 +199,7 @@ export const urlAnalysisSchema = z.object({
   owner_feedback: z.enum(['approved', 'corrected', 'dismissed']).nullable(),
   owner_feedback_note: z.string(),
   promoted_to_eval_case_id: z.string().uuid().nullable(),
+  backlog_item_id: z.string().uuid().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });

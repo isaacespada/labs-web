@@ -9,6 +9,7 @@
 import {
   ArrowLeft,
   CheckCircle2,
+  ClipboardMinus,
   ClipboardPlus,
   ExternalLink,
   Pencil,
@@ -24,6 +25,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { UrlAnalysis, UrlVerdictCode } from '@/lib/brain/brain.schemas';
+import { evalsApi } from '@/lib/brain/evals.client';
 
 export function AnalysisDetailPage({ id }: { id: string }) {
   const [item, setItem] = useState<UrlAnalysis | null>(null);
@@ -36,7 +38,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
   const [correctedVerdict, setCorrectedVerdict] = useState<UrlVerdictCode>('DISCARD');
   const [correctionNote, setCorrectionNote] = useState('');
   const [alsoSaveEval, setAlsoSaveEval] = useState(true);
-  const [inBacklog, setInBacklog] = useState(false);
+  const [backlogItemId, setBacklogItemId] = useState<string | null>(null);
 
   const loadItem = useCallback(async () => {
     setLoading(true);
@@ -44,6 +46,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
     try {
       const data = await brainApi.getAnalysis(id);
       setItem(data);
+      setBacklogItemId(data.backlog_item_id ?? null);
       if (data.verdict) setCorrectedVerdict(data.verdict);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando análisis');
@@ -99,33 +102,48 @@ export function AnalysisDetailPage({ id }: { id: string }) {
     }
   }
 
-  async function handlePromoteEval() {
+  async function handleToggleEval() {
+    if (!item) return;
     setBusy(true);
+    setError(null);
     setNotice(null);
     try {
-      const res = await brainApi.promoteAnalysisToEval(id, {});
-      setItem(res.analysis);
-      setNotice('Guardado como ⭐ Golden Eval en brain_eval_cases.');
+      if (item.promoted_to_eval_case_id) {
+        await evalsApi.deleteCase(item.promoted_to_eval_case_id);
+        setItem({ ...item, promoted_to_eval_case_id: null });
+        setNotice('Quitado de ⭐ Golden Evals.');
+      } else {
+        const res = await brainApi.promoteAnalysisToEval(id, {});
+        setItem({ ...res.analysis, backlog_item_id: backlogItemId });
+        setNotice('Marcado como ⭐ Golden Eval en brain_eval_cases.');
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error guardando Golden Eval');
+      setError(err instanceof Error ? err.message : 'Error actualizando Golden Eval');
     } finally {
       setBusy(false);
     }
   }
 
-  async function handlePromoteBacklog() {
+  async function handleToggleBacklog() {
     setBusy(true);
+    setError(null);
     setNotice(null);
     try {
-      const res = await brainApi.promoteAnalysisToBacklog(id);
-      setInBacklog(true);
-      setNotice(
-        res.alreadyExisted
-          ? 'Esta propuesta ya estaba en tu Backlog de Decisiones.'
-          : 'Pasado a tu Backlog de Decisiones (arista creada en Memoria Viva).',
-      );
+      if (backlogItemId) {
+        await brainApi.deleteBacklogItem(backlogItemId);
+        setBacklogItemId(null);
+        setNotice('Quitado de tu Backlog de Decisiones.');
+      } else {
+        const res = await brainApi.promoteAnalysisToBacklog(id);
+        setBacklogItemId(res.item.id);
+        setNotice(
+          res.alreadyExisted
+            ? 'Esta propuesta ya estaba en tu Backlog de Decisiones.'
+            : 'Añadido a tu Backlog de Decisiones (arista creada en Memoria Viva).',
+        );
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo pasar a Backlog');
+      setError(err instanceof Error ? err.message : 'No se pudo actualizar el Backlog');
     } finally {
       setBusy(false);
     }
@@ -322,30 +340,56 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                   Corregir criterio
                 </ActionButton>
                 <ActionButton
-                  variant={item.promoted_to_eval_case_id ? 'primary' : 'secondary'}
+                  variant="secondary"
                   loading={busy}
-                  disabled={Boolean(item.promoted_to_eval_case_id)}
-                  onClick={() => void handlePromoteEval()}
+                  onClick={() => void handleToggleEval()}
+                  className={
+                    item.promoted_to_eval_case_id
+                      ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
+                      : undefined
+                  }
+                  title={
+                    item.promoted_to_eval_case_id
+                      ? 'Marcado en Golden Evals — pulsa para quitarlo'
+                      : 'Guardar como Golden Eval'
+                  }
                 >
-                  <Star className="h-3.5 w-3.5" />
-                  {item.promoted_to_eval_case_id ? 'En Golden Evals' : 'Golden Eval'}
+                  <Star
+                    className={`h-3.5 w-3.5 ${
+                      item.promoted_to_eval_case_id ? 'fill-amber-400 text-amber-400' : ''
+                    }`}
+                  />
+                  {item.promoted_to_eval_case_id ? 'Quitar Golden Eval' : 'Golden Eval'}
                 </ActionButton>
-                {inBacklog ? (
+                <ActionButton
+                  variant={backlogItemId ? 'secondary' : 'primary'}
+                  loading={busy}
+                  onClick={() => void handleToggleBacklog()}
+                  className={
+                    backlogItemId
+                      ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 hover:bg-red-500/10 hover:text-red-600 dark:text-emerald-300 dark:hover:text-red-400'
+                      : undefined
+                  }
+                >
+                  {backlogItemId ? (
+                    <>
+                      <ClipboardMinus className="h-3.5 w-3.5" />
+                      Quitar del Backlog
+                    </>
+                  ) : (
+                    <>
+                      <ClipboardPlus className="h-3.5 w-3.5" />
+                      Pasar a Backlog
+                    </>
+                  )}
+                </ActionButton>
+                {backlogItemId && (
                   <Link
                     href="/brain/backlog"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
                   >
-                    ✓ En Backlog →
+                    Ver en Backlog →
                   </Link>
-                ) : (
-                  <ActionButton
-                    variant="primary"
-                    loading={busy}
-                    onClick={() => void handlePromoteBacklog()}
-                  >
-                    <ClipboardPlus className="h-3.5 w-3.5" />
-                    Pasar a Backlog
-                  </ActionButton>
                 )}
               </div>
 
