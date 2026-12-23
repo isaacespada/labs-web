@@ -14,18 +14,17 @@ import {
   ExternalLink,
   Pencil,
   ShieldAlert,
-  Star,
   ThumbsUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { GoldenEvalControl } from '@/components/inbox/GoldenEvalControl';
 import { ExtractionQualityBadge, VerdictBadge } from '@/components/inbox/VerdictBadge';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { UrlAnalysis, UrlVerdictCode } from '@/lib/brain/brain.schemas';
-import { evalsApi } from '@/lib/brain/evals.client';
 
 export function AnalysisDetailPage({ id }: { id: string }) {
   const [item, setItem] = useState<UrlAnalysis | null>(null);
@@ -38,6 +37,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
   const [correctedVerdict, setCorrectedVerdict] = useState<UrlVerdictCode>('DISCARD');
   const [correctionNote, setCorrectionNote] = useState('');
   const [alsoSaveEval, setAlsoSaveEval] = useState(true);
+  const [evalIsActive, setEvalIsActive] = useState(true);
   const [backlogItemId, setBacklogItemId] = useState<string | null>(null);
 
   const loadItem = useCallback(async () => {
@@ -47,6 +47,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
       const data = await brainApi.getAnalysis(id);
       setItem(data);
       setBacklogItemId(data.backlog_item_id ?? null);
+      setEvalIsActive(data.eval_case_is_active !== false);
       if (data.verdict) setCorrectedVerdict(data.verdict);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando análisis');
@@ -90,6 +91,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
       const parts: string[] = [];
       if (res.createdLessonId) parts.push('regla guardada en brain_lessons (Regla de Tres)');
       if (res.evalCaseId && !item?.promoted_to_eval_case_id) {
+        setEvalIsActive(true);
         parts.push('añadido como ⭐ Golden Eval');
       }
       setNotice(
@@ -102,26 +104,13 @@ export function AnalysisDetailPage({ id }: { id: string }) {
     }
   }
 
-  async function handleToggleEval() {
-    if (!item) return;
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      if (item.promoted_to_eval_case_id) {
-        await evalsApi.deleteCase(item.promoted_to_eval_case_id);
-        setItem({ ...item, promoted_to_eval_case_id: null });
-        setNotice('Quitado de ⭐ Golden Evals.');
-      } else {
-        const res = await brainApi.promoteAnalysisToEval(id, {});
-        setItem({ ...res.analysis, backlog_item_id: backlogItemId });
-        setNotice('Marcado como ⭐ Golden Eval en brain_eval_cases.');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error actualizando Golden Eval');
-    } finally {
-      setBusy(false);
-    }
+  function handleEvalStateChange(next: { evalCaseId: string | null; isActive: boolean }) {
+    setItem((prev) =>
+      prev
+        ? { ...prev, promoted_to_eval_case_id: next.evalCaseId, eval_case_is_active: next.evalCaseId ? next.isActive : null }
+        : prev,
+    );
+    setEvalIsActive(next.isActive);
   }
 
   async function handleToggleBacklog() {
@@ -339,28 +328,21 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                   <Pencil className="h-3.5 w-3.5" />
                   Corregir criterio
                 </ActionButton>
-                <ActionButton
-                  variant="secondary"
-                  loading={busy}
-                  onClick={() => void handleToggleEval()}
-                  className={
-                    item.promoted_to_eval_case_id
-                      ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
-                      : undefined
-                  }
-                  title={
-                    item.promoted_to_eval_case_id
-                      ? 'Marcado en Golden Evals — pulsa para quitarlo'
-                      : 'Guardar como Golden Eval'
-                  }
-                >
-                  <Star
-                    className={`h-3.5 w-3.5 ${
-                      item.promoted_to_eval_case_id ? 'fill-amber-400 text-amber-400' : ''
-                    }`}
-                  />
-                  {item.promoted_to_eval_case_id ? 'Quitar Golden Eval' : 'Golden Eval'}
-                </ActionButton>
+                <GoldenEvalControl
+                  analysisId={id}
+                  evalCaseId={item.promoted_to_eval_case_id}
+                  isActive={evalIsActive}
+                  disabled={busy}
+                  onEvalStateChange={handleEvalStateChange}
+                  onNotice={(msg) => {
+                    setError(null);
+                    setNotice(msg);
+                  }}
+                  onError={(msg) => {
+                    setNotice(null);
+                    setError(msg);
+                  }}
+                />
                 <ActionButton
                   variant={backlogItemId ? 'secondary' : 'primary'}
                   loading={busy}
