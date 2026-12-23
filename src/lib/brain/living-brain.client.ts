@@ -110,6 +110,16 @@ export const livingBrainApi = {
   listProcessTiers: (): Promise<ProcessTierConfig[]> =>
     brainRequest('/api/v1/living-brain/tiers', z.array(processTierSchema)),
 
+  updateProcessTier: (
+    processKey: string,
+    defaultTier: 'C' | 'B' | 'A',
+  ): Promise<ProcessTierConfig> =>
+    brainRequest(
+      `/api/v1/living-brain/tiers/${encodeURIComponent(processKey)}`,
+      processTierSchema,
+      { method: 'PATCH', body: JSON.stringify({ default_tier: defaultTier }) },
+    ),
+
   triggerReflect: (conversationId: string) =>
     brainRequest(
       `/api/v1/living-brain/reflect/${encodeURIComponent(conversationId)}`,

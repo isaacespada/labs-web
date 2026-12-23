@@ -6,17 +6,7 @@
  */
 'use client';
 
-import {
-  AlertTriangle,
-  Brain,
-  Check,
-  Clock,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, Brain, Check, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -25,8 +15,11 @@ import {
   livingBrainApi,
   type EpisodicMemoryItem,
   type PendingAction,
+  type ProcessTierConfig,
   type WorkingMemorySection,
 } from '@/lib/brain/living-brain.client';
+import { EpisodicMemoryTab } from './EpisodicMemoryTab';
+import { ProcessTiersTab, type EditableBrainTier } from './ProcessTiersTab';
 import { WorkingMemoryTab } from './WorkingMemoryTab';
 
 interface LivingBrainPanelProps {
@@ -49,12 +42,13 @@ export function LivingBrainPanel({
   refreshSignal,
   onActionExecuted,
 }: LivingBrainPanelProps) {
-  const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic'>('approvals');
+  const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic' | 'tiers'>('approvals');
   const [approvalFilter, setApprovalFilter] = useState<'pending' | 'all'>('pending');
   const [actions, setActions] = useState<PendingAction[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
   const [sections, setSections] = useState<WorkingMemorySection[]>([]);
   const [episodic, setEpisodic] = useState<EpisodicMemoryItem[]>([]);
+  const [tiers, setTiers] = useState<ProcessTierConfig[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [dirtyKeys, setDirtyKeys] = useState<Set<string>>(new Set());
   const dirtyKeysRef = useRef<Set<string>>(new Set());
@@ -67,25 +61,25 @@ export function LivingBrainPanel({
 
   const loadAll = useCallback(async () => {
     try {
-      const [p, pendingOnly, w, e] = await Promise.all([
+      const [p, pendingOnly, w, e, t] = await Promise.all([
         livingBrainApi.listPendingActions(approvalFilter),
         approvalFilter === 'pending'
           ? Promise.resolve<PendingAction[] | null>(null)
           : livingBrainApi.listPendingActions('pending'),
         livingBrainApi.listWorkingMemory(),
         livingBrainApi.listEpisodicMemory(),
+        livingBrainApi.listProcessTiers().catch(() => [] as ProcessTierConfig[]),
       ]);
       setLoadError(null);
       setActions(p);
       setPendingCount(pendingOnly ? pendingOnly.length : p.length);
       setSections(w);
       setEpisodic(e);
+      setTiers(t);
       setDrafts((prev) => {
         const next = { ...prev };
         for (const sec of w) {
-          if (!dirtyKeysRef.current.has(sec.section_key)) {
-            next[sec.section_key] = sec.content_md;
-          }
+          if (!dirtyKeysRef.current.has(sec.section_key)) next[sec.section_key] = sec.content_md;
         }
         return next;
       });
@@ -203,6 +197,21 @@ export function LivingBrainPanel({
     }
   }
 
+  async function handleUpdateTier(processKey: string, label: string, tier: EditableBrainTier) {
+    setBusyId(`tier:${processKey}`);
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await livingBrainApi.updateProcessTier(processKey, tier);
+      setTiers((prev) => prev.map((t) => (t.process_key === processKey ? updated : t)));
+      setNotice(`Tier de "${label}" actualizado a Tier ${updated.default_tier}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo actualizar el Tier del proceso');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function handleReflectNow() {
     if (!activeConversationId) return;
     setReflecting(true);
@@ -234,6 +243,7 @@ export function LivingBrainPanel({
               ['approvals', `Aprobaciones (${pendingCount})`],
               ['memory', `Working Memory (${sections.length})`],
               ['episodic', `Memoria Episódica (${episodic.length})`],
+              ['tiers', `Tiers IA (${tiers.length})`],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -379,71 +389,21 @@ export function LivingBrainPanel({
       )}
 
       {tab === 'episodic' && (
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-fg-muted">
-              Observaciones, decisiones y preferencias extraídas a 0 € con búsqueda semántica (`pgvector`).
-            </p>
-            <ActionButton
-              type="button"
-              variant="secondary"
-              loading={reflecting}
-              disabled={!activeConversationId}
-              onClick={() => void handleReflectNow()}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Reflexionar conversación (0 €)
-            </ActionButton>
-          </div>
-          {episodic.length === 0 ? (
-            <p className="text-xs text-fg-muted">
-              Aún no hay recuerdos episódicos consolidados. Se generan automáticamente cada 4 turnos,
-              en el barrido periódico (12 h) o al pulsar Reflexionar.
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              {episodic.slice(0, 12).map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-start justify-between gap-2 rounded-lg border border-border bg-bg p-2.5 text-xs"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px] text-fg-muted">
-                      <StatusBadge
-                        tone={
-                          item.importance === 'critical' || item.importance === 'high'
-                            ? 'info'
-                            : 'neutral'
-                        }
-                      >
-                        {item.kind}
-                      </StatusBadge>
-                      <span>{new Date(item.created_at).toLocaleDateString('es-ES')}</span>
-                      {item.expires_at ? (
-                        <span className="inline-flex items-center gap-0.5">
-                          <Clock className="h-3 w-3" /> caduca{' '}
-                          {new Date(item.expires_at).toLocaleDateString('es-ES')}
-                        </span>
-                      ) : (
-                        <span>permanente</span>
-                      )}
-                    </div>
-                    <p className="leading-relaxed text-fg">{item.summary_md}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={busyId === item.id}
-                    onClick={() => void handleDeleteEpisodic(item.id)}
-                    title="Borrar recuerdo"
-                    className="rounded p-1 text-fg-muted hover:text-red-500 disabled:opacity-40"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <EpisodicMemoryTab
+          episodic={episodic}
+          busyId={busyId}
+          reflecting={reflecting}
+          canReflect={Boolean(activeConversationId)}
+          onReflectNow={() => void handleReflectNow()}
+          onDelete={(id) => void handleDeleteEpisodic(id)}
+        />
+      )}
+      {tab === 'tiers' && (
+        <ProcessTiersTab
+          tiers={tiers}
+          busyKey={busyId}
+          onChangeTier={(key, label, nextTier) => void handleUpdateTier(key, label, nextTier)}
+        />
       )}
     </SurfaceCard>
   );
