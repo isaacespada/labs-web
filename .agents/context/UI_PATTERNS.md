@@ -50,6 +50,7 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/ui/DialogModal.tsx` (`@tag:ui:modal`) — Envoltorio canónico de modal web.
    - `src/components/shell/BrainShell.tsx` (`@tag:ui:modal`) — Navegación privada de `/brain/*`.
    - `src/components/inbox/VerdictBadge.tsx` (`@tag:ui:component`) — Insignias canónicas de veredicto (`VerdictBadge`) y calidad de extracción (`ExtractionQualityBadge`).
+   - `src/components/inbox/GoldenEvalControl.tsx` (`@tag:ui:component`) — Control de 3 estados (no marcado, marcado activo con estrella amarilla, marcado deprecado) y 4 acciones (marcar, deprecar, reactivar, eliminar) en `/brain/inbox/[id]`.
    - `src/components/inbox/GoldenEvalsPanel.tsx` (`@tag:ui:panel`) — Pestaña **⭐ Golden Evals** dentro de `/brain/inbox`: selector de Tier (`C/B/A`) o modelo concreto de `brain_model_routing`, ejecución con motivos del modelo por resultado, corte preventivo Cloudflare e historial de pasadas.
    - `src/components/inbox/GoldenEvalCaseCard.tsx` (`@tag:ui:card`) — Tarjeta de caso Golden Eval con edición rápida de veredicto esperado, archivado/reactivación (`is_active`), eliminación y aviso visual de vigencia (`>90 días`).
    - `src/components/radar/RadarBadges.tsx` (`@tag:ui:component`) — Insignias de relevancia (`RadarRelevanceBadge`) y acción recomendada (`RadarActionBadge`).

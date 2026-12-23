@@ -57,6 +57,7 @@ export function GoldenEvalsPanel() {
   }, [loadAll]);
 
   const activeCases = cases.filter((c) => c.is_active && c.suite === 'url_verdict');
+  const archivedCount = cases.filter((c) => !c.is_active).length;
   const visibleCases = showArchived ? cases : cases.filter((c) => c.is_active);
 
   async function handleRunSuite() {
@@ -262,7 +263,7 @@ export function GoldenEvalsPanel() {
           onClick={() => setShowArchived((v) => !v)}
           className="text-xs text-fg-muted underline-offset-2 hover:text-fg hover:underline"
         >
-          {showArchived ? 'Ocultar archivados' : `Mostrar archivados (${cases.length - activeCases.length})`}
+          {showArchived ? 'Ocultar archivados' : `Mostrar archivados (${archivedCount})`}
         </button>
       </div>
 

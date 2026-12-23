@@ -132,7 +132,13 @@ export function AnalysisDetailPage({ id }: { id: string }) {
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo actualizar el Backlog');
+      const msg = err instanceof Error ? err.message : 'No se pudo actualizar el Backlog';
+      if (backlogItemId && /no encontrado|not found/i.test(msg)) {
+        setBacklogItemId(null);
+        setNotice('Ese ítem ya había sido eliminado del Backlog; estado sincronizado.');
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }

@@ -103,6 +103,7 @@ labs-web/
     │   ├── inbox/                # Capa 2 + 6: Analizador de URLs, Abogado del Diablo y Banco de Exámenes Golden Evals
     │   │   ├── VerdictBadge.tsx
     │   │   ├── InboxListPage.tsx
+    │   │   ├── GoldenEvalControl.tsx
     │   │   ├── GoldenEvalsPanel.tsx
     │   │   ├── GoldenEvalCaseCard.tsx
     │   │   └── AnalysisDetailPage.tsx

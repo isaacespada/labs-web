@@ -59,7 +59,13 @@ export function GoldenEvalControl({
           : 'Golden Eval reactivada para futuros exámenes.',
       );
     } catch (err) {
-      onError(err instanceof Error ? err.message : 'Error actualizando estado del Golden Eval');
+      const msg = err instanceof Error ? err.message : 'Error actualizando estado del Golden Eval';
+      if (/no encontrado|not found/i.test(msg)) {
+        onEvalStateChange({ evalCaseId: null, isActive: true });
+        onNotice('Ese Golden Eval ya había sido eliminado; estado sincronizado.');
+      } else {
+        onError(msg);
+      }
     } finally {
       setBusy(false);
     }
@@ -73,7 +79,13 @@ export function GoldenEvalControl({
       onEvalStateChange({ evalCaseId: null, isActive: true });
       onNotice('Golden Eval eliminada por completo.');
     } catch (err) {
-      onError(err instanceof Error ? err.message : 'Error eliminando Golden Eval');
+      const msg = err instanceof Error ? err.message : 'Error eliminando Golden Eval';
+      if (/no encontrado|not found/i.test(msg)) {
+        onEvalStateChange({ evalCaseId: null, isActive: true });
+        onNotice('Ese Golden Eval ya había sido eliminado; estado sincronizado.');
+      } else {
+        onError(msg);
+      }
     } finally {
       setBusy(false);
     }
