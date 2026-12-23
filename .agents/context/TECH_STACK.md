@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.1 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Tiers Dinámicos)
+> **Versión:** 2.2 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Backup/Restore 3-2-1)
 
 ---
 
@@ -72,7 +72,7 @@ labs-web/
     │       ├── portal.client.ts
     │       ├── presales.client.ts       # Polling asíncrono, cancelación STOP y quality_tier C/B/A
     │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
-    │       ├── living-brain.client.ts   # Capa 6: Working Memory, Pending Actions, Episodic, Process Tiers, Reflect
+    │       ├── living-brain.client.ts   # Capa 6: Working/Episodic Memory, Pending Actions, Tiers, Reflect y Backup/Restore JSON
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
@@ -127,9 +127,11 @@ labs-web/
     │   │   ├── PresalesTierSelector.tsx
     │   │   ├── PresalesUrlForm.tsx
     │   │   └── PublicPreviewPage.tsx
-    │   ├── assistant/            # Capas 5a–6 (Owner): Cerebro Vivo, Voz, Opciones Dinámicas, Tiers IA y Reply
+    │   ├── assistant/            # Capas 5a–6 (Owner): Cerebro Vivo, Voz, Opciones Dinámicas, Tiers IA, Backup/Restore y Reply
+    │   │   ├── ApprovalsTab.tsx
     │   │   ├── AssistantMessageBubble.tsx
     │   │   ├── AssistantPage.tsx
+    │   │   ├── BackupRestoreModal.tsx
     │   │   ├── EpisodicMemoryTab.tsx
     │   │   ├── LivingBrainPanel.tsx
     │   │   ├── ProcessTiersTab.tsx
