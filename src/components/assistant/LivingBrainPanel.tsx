@@ -6,9 +6,8 @@
  */
 'use client';
 
-import { AlertTriangle, Brain, Check, Download, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Brain, Download, RefreshCw, Upload } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import {
@@ -18,6 +17,8 @@ import {
   type ProcessTierConfig,
   type WorkingMemorySection,
 } from '@/lib/brain/living-brain.client';
+import { ApprovalsTab } from './ApprovalsTab';
+import { BackupRestoreModal } from './BackupRestoreModal';
 import { EpisodicMemoryTab } from './EpisodicMemoryTab';
 import { ProcessTiersTab, type EditableBrainTier } from './ProcessTiersTab';
 import { WorkingMemoryTab } from './WorkingMemoryTab';
@@ -27,15 +28,6 @@ interface LivingBrainPanelProps {
   refreshSignal: number;
   onActionExecuted: (summaryMd: string) => void;
 }
-
-const STATUS_TONE: Record<PendingAction['status'], 'warning' | 'success' | 'danger' | 'neutral' | 'info'> = {
-  pending: 'warning',
-  approved: 'info',
-  executed: 'success',
-  rejected: 'neutral',
-  failed: 'danger',
-  expired: 'neutral',
-};
 
 export function LivingBrainPanel({
   activeConversationId,
@@ -56,6 +48,7 @@ export function LivingBrainPanel({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reflecting, setReflecting] = useState(false);
   const [downloadingBackup, setDownloadingBackup] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -292,6 +285,15 @@ export function LivingBrainPanel({
             <Download className="h-3.5 w-3.5" />
             {downloadingBackup ? 'Exportando…' : 'Backup JSON'}
           </button>
+          <button
+            type="button"
+            onClick={() => setRestoreOpen(true)}
+            title="Restaurar un backup JSON con simulación previa (dry-run)"
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-bg px-2.5 py-1 text-xs font-medium text-fg-muted transition hover:text-fg"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Restaurar
+          </button>
         </div>
       </div>
 
@@ -324,89 +326,14 @@ export function LivingBrainPanel({
       )}
 
       {tab === 'approvals' && (
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 text-[11px]">
-            <button
-              type="button"
-              onClick={() => setApprovalFilter('pending')}
-              className={`rounded-md px-2 py-0.5 ${
-                approvalFilter === 'pending'
-                  ? 'bg-surface-muted font-semibold text-fg'
-                  : 'text-fg-muted hover:text-fg'
-              }`}
-            >
-              Pendientes
-            </button>
-            <button
-              type="button"
-              onClick={() => setApprovalFilter('all')}
-              className={`rounded-md px-2 py-0.5 ${
-                approvalFilter === 'all'
-                  ? 'bg-surface-muted font-semibold text-fg'
-                  : 'text-fg-muted hover:text-fg'
-              }`}
-            >
-              Historial completo
-            </button>
-          </div>
-
-          {actions.length === 0 ? (
-            <p className="text-xs text-fg-muted">
-              {approvalFilter === 'pending'
-                ? 'No hay acciones externas ni de pago esperando aprobación. Las lecturas corren automáticamente a 0 €.'
-                : 'Aún no hay historial de acciones aprobadas o rechazadas.'}
-            </p>
-          ) : (
-            actions.map((item) => (
-              <div
-                key={item.id}
-                className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 ${
-                  item.status === 'pending'
-                    ? 'border-amber-500/35 bg-amber-500/5'
-                    : 'border-border bg-bg'
-                }`}
-              >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-amber-500" />
-                    <span className="font-mono text-[11px] text-fg-muted">{item.tool_name}</span>
-                    <StatusBadge tone={STATUS_TONE[item.status]}>{item.status}</StatusBadge>
-                    {item.estimated_cost_usd > 0 && (
-                      <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400">
-                        ≈ ${item.estimated_cost_usd.toFixed(2)} USD
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs font-medium text-fg">{item.summary_es}</p>
-                  {item.error_message && (
-                    <p className="text-[11px] text-red-500">Error: {item.error_message}</p>
-                  )}
-                </div>
-                {item.status === 'pending' && (
-                  <div className="flex items-center gap-1.5">
-                    <ActionButton
-                      type="button"
-                      loading={busyId === item.id}
-                      onClick={() => void handleApprove(item.id)}
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      Aprobar y ejecutar
-                    </ActionButton>
-                    <ActionButton
-                      type="button"
-                      variant="secondary"
-                      disabled={busyId === item.id}
-                      onClick={() => void handleReject(item.id)}
-                    >
-                      <X className="h-3.5 w-3.5" />
-                      Cancelar
-                    </ActionButton>
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
+        <ApprovalsTab
+          actions={actions}
+          filter={approvalFilter}
+          busyId={busyId}
+          onChangeFilter={setApprovalFilter}
+          onApprove={(id) => void handleApprove(id)}
+          onReject={(id) => void handleReject(id)}
+        />
       )}
 
       {tab === 'memory' && (
@@ -438,6 +365,14 @@ export function LivingBrainPanel({
           onChangeTier={(key, label, nextTier) => void handleUpdateTier(key, label, nextTier)}
         />
       )}
+      <BackupRestoreModal
+        open={restoreOpen}
+        onClose={() => setRestoreOpen(false)}
+        onRestored={(summary) => {
+          setNotice(summary);
+          void loadAll();
+        }}
+      />
     </SurfaceCard>
   );
 }

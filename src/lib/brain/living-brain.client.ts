@@ -56,11 +56,22 @@ export const backupSnapshotSchema = z.object({
   data: z.record(z.unknown()),
 });
 
+export const backupRestoreResultSchema = z.object({
+  dryRun: z.boolean(),
+  checksumValid: z.boolean(),
+  exportedAt: z.string(),
+  checksumSha256: z.string(),
+  restored: z.record(z.number()),
+  reembeddedEpisodic: z.number(),
+  warnings: z.array(z.string()),
+});
+
 export type WorkingMemorySection = z.infer<typeof workingMemorySectionSchema>;
 export type PendingAction = z.infer<typeof pendingActionSchema>;
 export type EpisodicMemoryItem = z.infer<typeof episodicMemorySchema>;
 export type ProcessTierConfig = z.infer<typeof processTierSchema>;
 export type BackupSnapshot = z.infer<typeof backupSnapshotSchema>;
+export type BackupRestoreResult = z.infer<typeof backupRestoreResultSchema>;
 
 const approvalOutcomeSchema = z.object({
   action: pendingActionSchema,
@@ -144,4 +155,17 @@ export const livingBrainApi = {
 
   exportBackup: (): Promise<BackupSnapshot> =>
     brainRequest('/api/v1/living-brain/backup', backupSnapshotSchema),
+
+  restoreBackup: (
+    snapshot: unknown,
+    opts: { dryRun: boolean; reembedEpisodic?: boolean },
+  ): Promise<BackupRestoreResult> =>
+    brainRequest('/api/v1/living-brain/backup/restore', backupRestoreResultSchema, {
+      method: 'POST',
+      body: JSON.stringify({
+        snapshot,
+        dry_run: opts.dryRun,
+        reembed_episodic: opts.reembedEpisodic !== false,
+      }),
+    }),
 };
