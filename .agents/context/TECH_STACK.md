@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.0 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo)
+> **Versión:** 2.1 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Tiers Dinámicos)
 
 ---
 
@@ -70,7 +70,7 @@ labs-web/
     │       ├── brain.http.ts
     │       ├── brain.schemas.ts
     │       ├── portal.client.ts
-    │       ├── presales.client.ts       # Incluye polling asíncrono y cancelación STOP
+    │       ├── presales.client.ts       # Polling asíncrono, cancelación STOP y quality_tier C/B/A
     │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
     │       ├── living-brain.client.ts   # Capa 6: Working Memory, Pending Actions, Episodic, Reflect
     │       └── brain.client.ts
@@ -124,6 +124,7 @@ labs-web/
     │   │   ├── PresalesProposalsList.tsx
     │   │   ├── PresalesShareBar.tsx
     │   │   ├── PresalesStudioPage.tsx
+    │   │   ├── PresalesTierSelector.tsx
     │   │   ├── PresalesUrlForm.tsx
     │   │   └── PublicPreviewPage.tsx
     │   ├── assistant/            # Capas 5a–6 (Owner): Cerebro Vivo, Voz, Opciones Dinámicas y Reply

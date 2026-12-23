@@ -67,7 +67,8 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/assistant/VoiceSettingsBar.tsx` (`@tag:ui:controls`) — Selector de voz neural española, velocidad, modo de respuesta y reproductor **Probar voz**.
    - `src/components/presales/ActiveTaskBanner.tsx` (`@tag:ui:component`) — Banner de progreso asíncrono en `/brain/presales` con botón rojo **Detener proceso** real (`AbortSignal`) y recuperación tras `F5`.
    - `src/components/presales/MockupPreviewFrame.tsx` (`@tag:ui:component`) — Visor `<iframe sandbox="allow-scripts">` con guarda `__labsNavGuard`, selector Escritorio/Móvil y pantalla completa para maquetas visuales.
-   - `src/components/presales/PresalesUrlForm.tsx` (`@tag:ui:component`) — Formulario **Desde URL** para prospección saliente y generación de maqueta asíncrona.
+   - `src/components/presales/PresalesTierSelector.tsx` (`@tag:ui:component`) — Selector compacto de potencia IA (`Tier C Base`, `Tier B Pro`, `Tier A Opus`) con coste orientativo y hueco informativo `Tier S (Venom)`.
+   - `src/components/presales/PresalesUrlForm.tsx` (`@tag:ui:component`) — Formulario **Desde URL** para prospección saliente y generación de maqueta asíncrona con selector de Tier.
    - `src/components/presales/PresalesProposalsList.tsx` (`@tag:ui:component`) — Lista de propuestas generadas y selección activa en `/brain/presales`.
    - `src/components/presales/PresalesBudgetBox.tsx` (`@tag:ui:component`) — Editor de rango económico privado (EUR/USD) y control de visibilidad para cliente.
    - `src/components/presales/PresalesShareBar.tsx` (`@tag:ui:card`) — Barra Owner para crear, copiar para WhatsApp, abrir y revocar enlaces de presentación sin login `/preview/[token]`.
