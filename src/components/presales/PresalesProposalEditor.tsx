@@ -424,7 +424,7 @@ export function PresalesProposalEditor({
               className="flex-1 bg-transparent px-1 text-xs outline-none"
             />
             <ActionButton type="submit" loading={busyHotfix} disabled={hotfixText.trim().length < 3 || isProposalBusy}>
-              {busyHotfix ? (activeTask?.stage || 'Aplicando...') : 'Aplicar hotfix'}
+              {busyHotfix ? (activeTask?.stage || 'Aplicando...') : `Aplicar hotfix (Tier ${mockupTier})`}
             </ActionButton>
           </form>
 
