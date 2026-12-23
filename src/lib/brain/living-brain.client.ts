@@ -47,10 +47,20 @@ export const processTierSchema = z.object({
   updated_at: z.string(),
 });
 
+export const backupSnapshotSchema = z.object({
+  schemaVersion: z.number(),
+  exportedAt: z.string(),
+  source: z.string(),
+  checksumSha256: z.string(),
+  counts: z.record(z.number()),
+  data: z.record(z.unknown()),
+});
+
 export type WorkingMemorySection = z.infer<typeof workingMemorySectionSchema>;
 export type PendingAction = z.infer<typeof pendingActionSchema>;
 export type EpisodicMemoryItem = z.infer<typeof episodicMemorySchema>;
 export type ProcessTierConfig = z.infer<typeof processTierSchema>;
+export type BackupSnapshot = z.infer<typeof backupSnapshotSchema>;
 
 const approvalOutcomeSchema = z.object({
   action: pendingActionSchema,
@@ -131,4 +141,7 @@ export const livingBrainApi = {
       }),
       { method: 'POST', body: JSON.stringify({}) },
     ),
+
+  exportBackup: (): Promise<BackupSnapshot> =>
+    brainRequest('/api/v1/living-brain/backup', backupSnapshotSchema),
 };

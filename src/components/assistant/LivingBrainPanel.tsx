@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { AlertTriangle, Brain, Check, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Brain, Check, Download, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -55,6 +55,7 @@ export function LivingBrainPanel({
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reflecting, setReflecting] = useState(false);
+  const [downloadingBackup, setDownloadingBackup] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -229,6 +230,31 @@ export function LivingBrainPanel({
     }
   }
 
+  async function handleDownloadBackup() {
+    setDownloadingBackup(true);
+    setError(null);
+    try {
+      const snapshot = await livingBrainApi.exportBackup();
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `espadaworks-brain-backup-${snapshot.exportedAt.slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      setNotice(`Backup descargado (SHA-256 ${snapshot.checksumSha256.slice(0, 12)}).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo descargar el backup JSON');
+    } finally {
+      setDownloadingBackup(false);
+    }
+  }
+
   return (
     <SurfaceCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -237,7 +263,7 @@ export function LivingBrainPanel({
           <h2 className="text-sm font-semibold">Cerebro Vivo</h2>
           {pendingCount > 0 && <StatusBadge tone="warning">{pendingCount} pendiente(s)</StatusBadge>}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
               ['approvals', `Aprobaciones (${pendingCount})`],
@@ -259,6 +285,16 @@ export function LivingBrainPanel({
               {label}
             </button>
           ))}
+          <button
+            type="button"
+            disabled={downloadingBackup}
+            onClick={() => void handleDownloadBackup()}
+            title="Descargar snapshot JSON completo de la Memoria Viva (0 €)"
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-bg px-2.5 py-1 text-xs font-medium text-fg-muted transition hover:text-fg disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {downloadingBackup ? 'Exportando…' : 'Backup JSON'}
+          </button>
         </div>
       </div>
 
