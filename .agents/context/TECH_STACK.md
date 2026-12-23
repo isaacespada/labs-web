@@ -72,6 +72,7 @@ labs-web/
     │       ├── portal.client.ts
     │       ├── presales.client.ts       # Polling asíncrono, cancelación STOP y quality_tier C/B/A
     │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
+    │       ├── evals.client.ts          # Capa 6: Runner de Golden Evals (casos, modelos, ejecuciones y edición/archivado)
     │       ├── living-brain.client.ts   # Capa 6: Working/Episodic Memory, Pending Actions, Tiers, Reflect y Backup/Restore JSON
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
@@ -99,9 +100,11 @@ labs-web/
     │   │   └── AssetDetailPage.tsx
     │   ├── jobs/                 # Visor de cola brain_jobs + Ping E2E
     │   │   └── JobsListPage.tsx
-    │   ├── inbox/                # Capa 2: Analizador de URLs + Abogado del Diablo
+    │   ├── inbox/                # Capa 2 + 6: Analizador de URLs, Abogado del Diablo y Banco de Exámenes Golden Evals
     │   │   ├── VerdictBadge.tsx
     │   │   ├── InboxListPage.tsx
+    │   │   ├── GoldenEvalsPanel.tsx
+    │   │   ├── GoldenEvalCaseCard.tsx
     │   │   └── AnalysisDetailPage.tsx
     │   ├── radar/                # Capa 3: Radar Autónomo 24/7 + Fuentes + Briefings
     │   │   ├── RadarBadges.tsx
