@@ -13,6 +13,7 @@ import { ActionButton } from '@/components/ui/ActionButton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { ClientLead } from '@/lib/brain/brain.schemas';
+import { livingBrainApi, type ProcessTierConfig } from '@/lib/brain/living-brain.client';
 import {
   presalesApi,
   type PresalesAsyncTask,
@@ -42,6 +43,8 @@ export function PresalesStudioPage() {
   const [briefMd, setBriefMd] = useState('');
   const [currency, setCurrency] = useState<PresalesCurrency>('EUR');
   const [qualityTier, setQualityTier] = useState<PresalesQualityTier>('B');
+  const [tierTouched, setTierTouched] = useState(false);
+  const [processTiers, setProcessTiers] = useState<ProcessTierConfig[]>([]);
   const [confidentialMode, setConfidentialMode] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -79,13 +82,15 @@ export function PresalesStudioPage() {
     setLoading(true);
     setError(null);
     try {
-      const [fetchedLeads, fetchedProposals, runningTasks] = await Promise.all([
+      const [fetchedLeads, fetchedProposals, runningTasks, fetchedTiers] = await Promise.all([
         brainApi.listPortalLeads(),
         presalesApi.listAdminProposals(),
         presalesApi.listActiveTasks().catch(() => [] as PresalesAsyncTask[]),
+        livingBrainApi.listProcessTiers().catch(() => [] as ProcessTierConfig[]),
       ]);
       setLeads(fetchedLeads);
       setProposals(fetchedProposals);
+      setProcessTiers(fetchedTiers);
 
       const targetLeadId =
         initialLeadId && fetchedLeads.some((l) => l.id === initialLeadId)
@@ -100,16 +105,20 @@ export function PresalesStudioPage() {
 
       const firstForLead = fetchedProposals.find((p) => p.lead_id === targetLeadId);
       setSelectedProposalId(firstForLead?.id ?? (initialLeadId ? null : (fetchedProposals[0]?.id ?? null)));
-
-      if (runningTasks[0]) {
-        void resumeRunningTask(runningTasks[0]);
-      }
+      if (runningTasks[0]) void resumeRunningTask(runningTasks[0]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando Pre-venta IA');
     } finally {
       setLoading(false);
     }
   }, [initialLeadId, resumeRunningTask]);
+
+  useEffect(() => {
+    if (tierTouched || processTiers.length === 0) return;
+    const prefKey = sourceMode === 'url' && autoGenerateMockup ? 'presales.mockup' : 'presales.estimate';
+    const matchedTier = processTiers.find((t) => t.process_key === prefKey)?.default_tier;
+    if (matchedTier === 'C' || matchedTier === 'B' || matchedTier === 'A') setQualityTier(matchedTier);
+  }, [autoGenerateMockup, processTiers, sourceMode, tierTouched]);
 
   async function handleCancelActiveTask() {
     if (!activeTask) return;
@@ -125,23 +134,18 @@ export function PresalesStudioPage() {
     }
   }
 
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  useEffect(() => { void loadAll(); }, [loadAll]);
 
   function handleLeadChange(leadId: string) {
     setSelectedLeadId(leadId);
-    const lead = leads.find((l) => l.id === leadId);
-    setBriefMd(lead?.brief_md ?? '');
-    const matchingProposal = proposals.find((p) => p.lead_id === leadId);
-    setSelectedProposalId(matchingProposal?.id ?? null);
+    setBriefMd(leads.find((l) => l.id === leadId)?.brief_md ?? '');
+    setSelectedProposalId(proposals.find((p) => p.lead_id === leadId)?.id ?? null);
   }
 
   function handleSelectProposal(proposal: PresalesProposal) {
     setSelectedProposalId(proposal.id);
     setSelectedLeadId(proposal.lead_id);
-    const lead = leads.find((l) => l.id === proposal.lead_id);
-    setBriefMd(lead?.brief_md ?? '');
+    setBriefMd(leads.find((l) => l.id === proposal.lead_id)?.brief_md ?? '');
   }
 
   async function handleBriefFileUpload(e: ChangeEvent<HTMLInputElement>) {
@@ -151,8 +155,7 @@ export function PresalesStudioPage() {
       setError('El archivo de documentación debe pesar menos de 250 KB (.md o .txt).');
       return;
     }
-    const text = await file.text();
-    setBriefMd(text.slice(0, 24000));
+    setBriefMd((await file.text()).slice(0, 24000));
     setError(null);
   }
 
@@ -298,7 +301,10 @@ export function PresalesStudioPage() {
                 onWebsiteUrlChange={setWebsiteUrl}
                 onOwnerNoteChange={setUrlOwnerNote}
                 onCurrencyChange={setCurrency}
-                onQualityTierChange={setQualityTier}
+                onQualityTierChange={(t) => {
+                  setTierTouched(true);
+                  setQualityTier(t);
+                }}
                 onAutoGenerateMockupChange={setAutoGenerateMockup}
                 onSubmit={(e) => void handleGenerateFromUrl(e)}
               />
@@ -377,7 +383,13 @@ export function PresalesStudioPage() {
                   </label>
                 </div>
 
-                <PresalesTierSelector value={qualityTier} onChange={setQualityTier} />
+                <PresalesTierSelector
+                  value={qualityTier}
+                  onChange={(t) => {
+                    setTierTouched(true);
+                    setQualityTier(t);
+                  }}
+                />
 
                 <ActionButton type="submit" loading={generating} className="w-full">
                   <Sparkles className="h-4 w-4" />

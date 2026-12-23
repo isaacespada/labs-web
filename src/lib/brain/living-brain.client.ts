@@ -38,9 +38,19 @@ export const episodicMemorySchema = z.object({
   created_at: z.string(),
 });
 
+export const processTierSchema = z.object({
+  process_key: z.string(),
+  label: z.string(),
+  default_tier: z.enum(['C', 'B', 'A', 'S']),
+  description: z.string(),
+  updated_by: z.enum(['system', 'owner', 'agent']),
+  updated_at: z.string(),
+});
+
 export type WorkingMemorySection = z.infer<typeof workingMemorySectionSchema>;
 export type PendingAction = z.infer<typeof pendingActionSchema>;
 export type EpisodicMemoryItem = z.infer<typeof episodicMemorySchema>;
+export type ProcessTierConfig = z.infer<typeof processTierSchema>;
 
 const approvalOutcomeSchema = z.object({
   action: pendingActionSchema,
@@ -96,6 +106,9 @@ export const livingBrainApi = {
       z.object({ deleted: z.literal(true), id: z.string() }),
       { method: 'DELETE' },
     ),
+
+  listProcessTiers: (): Promise<ProcessTierConfig[]> =>
+    brainRequest('/api/v1/living-brain/tiers', z.array(processTierSchema)),
 
   triggerReflect: (conversationId: string) =>
     brainRequest(

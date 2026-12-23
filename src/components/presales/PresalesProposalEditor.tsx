@@ -257,7 +257,11 @@ export function PresalesProposalEditor({
               onClick={() => void handleGenerateMockup()}
             >
               <Palette className="h-3.5 w-3.5" />
-              {busyMockup ? (activeTask?.stage || 'Generando...') : proposal.mockup_html ? 'Regenerar maqueta' : 'Generar maqueta'}
+              {busyMockup
+                ? activeTask?.stage || 'Generando...'
+                : proposal.mockup_html
+                  ? `Regenerar (Tier ${mockupTier})`
+                  : `Generar maqueta (Tier ${mockupTier})`}
             </ActionButton>
             <ActionButton loading={publishing} onClick={() => void handlePublishToggle()}>
               <Globe className="h-3.5 w-3.5" />

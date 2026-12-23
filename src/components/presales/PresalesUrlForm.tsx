@@ -113,7 +113,7 @@ export function PresalesUrlForm({
         <Sparkles className="h-4 w-4" />
         {isRunning
           ? activeTask?.stage || 'Analizando y diseñando...'
-          : `Auditar web y crear maqueta (Tier ${qualityTier})`}
+          : `${autoGenerateMockup ? 'Auditar web y crear maqueta' : 'Auditar web y estimar'} (Tier ${qualityTier})`}
       </ActionButton>
     </form>
   );
