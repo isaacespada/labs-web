@@ -35,6 +35,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
   const [showCorrectForm, setShowCorrectForm] = useState(false);
   const [correctedVerdict, setCorrectedVerdict] = useState<UrlVerdictCode>('DISCARD');
   const [correctionNote, setCorrectionNote] = useState('');
+  const [alsoSaveEval, setAlsoSaveEval] = useState(true);
   const [inBacklog, setInBacklog] = useState(false);
 
   const loadItem = useCallback(async () => {
@@ -78,14 +79,18 @@ export function AnalysisDetailPage({ id }: { id: string }) {
         feedback: 'corrected',
         corrected_verdict: correctedVerdict,
         note: correctionNote.trim(),
+        also_save_eval: !item?.promoted_to_eval_case_id && alsoSaveEval,
       });
       setItem(res.analysis);
       setShowCorrectForm(false);
       setCorrectionNote('');
+      const parts: string[] = [];
+      if (res.createdLessonId) parts.push('regla guardada en brain_lessons (Regla de Tres)');
+      if (res.evalCaseId && !item?.promoted_to_eval_case_id) {
+        parts.push('añadido como ⭐ Golden Eval');
+      }
       setNotice(
-        res.createdLessonId
-          ? 'Criterio corregido y regla guardada automáticamente en brain_lessons.'
-          : 'Veredicto corregido.',
+        parts.length > 0 ? `Criterio corregido: ${parts.join(' y ')}.` : 'Veredicto corregido.',
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error guardando corrección');
@@ -365,6 +370,17 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                     placeholder="¿Qué criterio debe aprender el cerebro para futuros enlaces?"
                     className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs outline-none focus:border-accent"
                   />
+                  {!item.promoted_to_eval_case_id && (
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-fg-muted">
+                      <input
+                        type="checkbox"
+                        checked={alsoSaveEval}
+                        onChange={(e) => setAlsoSaveEval(e.target.checked)}
+                        className="rounded border-border"
+                      />
+                      Guardar también como ⭐ Golden Eval (caso trampa para exámenes)
+                    </label>
+                  )}
                   <ActionButton type="submit" loading={busy} className="w-full">
                     Guardar corrección en brain_lessons
                   </ActionButton>

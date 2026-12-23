@@ -181,13 +181,15 @@ export const brainApi = {
       feedback: 'approved' | 'corrected' | 'dismissed';
       note?: string;
       corrected_verdict?: UrlVerdictCode;
+      also_save_eval?: boolean;
     },
-  ): Promise<{ analysis: UrlAnalysis; createdLessonId: string | null }> =>
+  ): Promise<{ analysis: UrlAnalysis; createdLessonId: string | null; evalCaseId?: string | null }> =>
     brainRequest(
       `/api/v1/analyzer/${encodeURIComponent(id)}/feedback`,
       z.object({
         analysis: urlAnalysisSchema,
         createdLessonId: z.string().uuid().nullable(),
+        evalCaseId: z.string().uuid().nullable().optional(),
       }),
       {
         method: 'POST',

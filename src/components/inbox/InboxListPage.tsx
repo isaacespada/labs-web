@@ -6,9 +6,10 @@
  */
 'use client';
 
-import { ArrowRight, ExternalLink, RefreshCw, Send } from 'lucide-react';
+import { ArrowRight, ExternalLink, RefreshCw, Send, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { GoldenEvalsPanel } from '@/components/inbox/GoldenEvalsPanel';
 import { ExtractionQualityBadge, VerdictBadge } from '@/components/inbox/VerdictBadge';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -26,6 +27,7 @@ const FILTER_OPTIONS: Array<{ value: UrlVerdictCode | 'ALL'; label: string }> = 
 ];
 
 export function InboxListPage() {
+  const [activeTab, setActiveTab] = useState<'inbox' | 'evals'>('inbox');
   const [items, setItems] = useState<UrlAnalysis[]>([]);
   const [filter, setFilter] = useState<UrlVerdictCode | 'ALL'>('ALL');
   const [url, setUrl] = useState('');
@@ -90,11 +92,45 @@ export function InboxListPage() {
             Telegram) para obtener un veredicto accionable con tu Memoria Viva.
           </p>
         </div>
-        <ActionButton variant="secondary" loading={loading} onClick={() => void loadItems()}>
-          <RefreshCw className="h-4 w-4" />
-          Actualizar
-        </ActionButton>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-border bg-surface p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('inbox')}
+              className={`rounded-md px-3 py-1.5 font-medium transition ${
+                activeTab === 'inbox'
+                  ? 'bg-accent text-accent-fg'
+                  : 'text-fg-muted hover:text-fg'
+              }`}
+            >
+              Análisis de URLs
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('evals')}
+              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 font-medium transition ${
+                activeTab === 'evals'
+                  ? 'bg-accent text-accent-fg'
+                  : 'text-fg-muted hover:text-fg'
+              }`}
+            >
+              <Star className="h-3.5 w-3.5" />
+              Golden Evals
+            </button>
+          </div>
+          {activeTab === 'inbox' && (
+            <ActionButton variant="secondary" loading={loading} onClick={() => void loadItems()}>
+              <RefreshCw className="h-4 w-4" />
+              Actualizar
+            </ActionButton>
+          )}
+        </div>
       </div>
+
+      {activeTab === 'evals' ? (
+        <GoldenEvalsPanel />
+      ) : (
+        <>
 
       <SurfaceCard>
         <form onSubmit={handleSubmit} className="space-y-3">
@@ -218,6 +254,8 @@ export function InboxListPage() {
           ))
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }
