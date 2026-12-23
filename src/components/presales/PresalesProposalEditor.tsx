@@ -25,10 +25,12 @@ import {
   type PresalesComplexity,
   type PresalesCurrency,
   type PresalesProposal,
+  type PresalesQualityTier,
 } from '@/lib/brain/presales.client';
 import { MockupPreviewFrame } from './MockupPreviewFrame';
 import { PresalesBudgetBox } from './PresalesBudgetBox';
 import { PresalesShareBar } from './PresalesShareBar';
+import { PresalesTierSelector } from './PresalesTierSelector';
 
 interface PresalesProposalEditorProps {
   proposal: PresalesProposal;
@@ -65,6 +67,9 @@ export function PresalesProposalEditor({
   const [ownerNotes, setOwnerNotes] = useState(proposal.owner_notes);
   const [designHint, setDesignHint] = useState('');
   const [hotfixText, setHotfixText] = useState('');
+  const [mockupTier, setMockupTier] = useState<PresalesQualityTier>(
+    proposal.quality_tier === 'A' || proposal.quality_tier === 'C' ? proposal.quality_tier : 'B',
+  );
 
   const [saving, setSaving] = useState(false);
   const [generatingMockup, setGeneratingMockup] = useState(false);
@@ -87,6 +92,9 @@ export function PresalesProposalEditor({
     setShowBudget(proposal.show_budget_to_client);
     setEstimationMd(proposal.estimation_md);
     setOwnerNotes(proposal.owner_notes);
+    setMockupTier(
+      proposal.quality_tier === 'A' || proposal.quality_tier === 'C' ? proposal.quality_tier : 'B',
+    );
   }, [proposal]);
 
   async function saveDraftChanges(): Promise<PresalesProposal | null> {
@@ -118,10 +126,13 @@ export function PresalesProposalEditor({
     if (isProposalBusy) return;
     setGeneratingMockup(true);
     try {
-      const updated = await presalesApi.generateMockup(proposal.id, designHint, (task) =>
-        onActiveTaskChange(task.status === 'running' ? task : null),
+      const updated = await presalesApi.generateMockup(
+        proposal.id,
+        designHint,
+        (task) => onActiveTaskChange(task.status === 'running' ? task : null),
+        mockupTier,
       );
-      onUpdated(updated, 'Prototipo visual interactivo generado.');
+      onUpdated(updated, `Prototipo visual interactivo generado (Tier ${mockupTier}).`);
     } catch (err) {
       onError(err instanceof Error ? err.message : 'No se pudo generar la maqueta visual');
     } finally {
@@ -134,11 +145,14 @@ export function PresalesProposalEditor({
     if (hotfixText.trim().length < 3 || isProposalBusy) return;
     setApplyingHotfix(true);
     try {
-      const updated = await presalesApi.applyMockupHotfix(proposal.id, hotfixText, (task) =>
-        onActiveTaskChange(task.status === 'running' ? task : null),
+      const updated = await presalesApi.applyMockupHotfix(
+        proposal.id,
+        hotfixText,
+        (task) => onActiveTaskChange(task.status === 'running' ? task : null),
+        mockupTier,
       );
       setHotfixText('');
-      onUpdated(updated, 'Hotfix aplicado sobre la maqueta manteniendo el resto del diseño.');
+      onUpdated(updated, `Hotfix aplicado (Tier ${mockupTier}) manteniendo el resto del diseño.`);
     } catch (err) {
       onError(err instanceof Error ? err.message : 'No se pudo aplicar el hotfix');
     } finally {
@@ -210,6 +224,9 @@ export function PresalesProposalEditor({
                 {proposal.status === 'published' ? 'Publicada en /portal' : 'Borrador privado'}
               </StatusBadge>
               <StatusBadge tone="info">Complejidad {complexity}</StatusBadge>
+              <StatusBadge tone={proposal.quality_tier === 'A' ? 'warning' : 'neutral'}>
+                Tier {proposal.quality_tier}
+              </StatusBadge>
               {proposal.llm_model && (
                 <span className="font-mono text-[11px] text-fg-muted">{proposal.llm_model}</span>
               )}
@@ -344,6 +361,12 @@ export function PresalesProposalEditor({
             placeholder="Dirección visual opcional para la maqueta (ej. modo oscuro vibrante con pósteres ilustrados y barra inferior móvil)..."
             className="flex-1 bg-transparent px-1.5 text-xs outline-none"
           />
+          <PresalesTierSelector
+            compact
+            value={mockupTier}
+            onChange={setMockupTier}
+            disabled={isProposalBusy}
+          />
           <ActionButton
             variant="secondary"
             loading={busyMockup}
@@ -351,7 +374,7 @@ export function PresalesProposalEditor({
             onClick={() => void handleGenerateMockup()}
           >
             <Palette className="h-3.5 w-3.5" />
-            {proposal.mockup_html ? 'Regenerar con este estilo' : 'Generar maqueta'}
+            {proposal.mockup_html ? `Regenerar (Tier ${mockupTier})` : `Generar maqueta (Tier ${mockupTier})`}
           </ActionButton>
         </div>
 

@@ -18,10 +18,12 @@ import {
   type PresalesAsyncTask,
   type PresalesCurrency,
   type PresalesProposal,
+  type PresalesQualityTier,
 } from '@/lib/brain/presales.client';
 import { ActiveTaskBanner } from './ActiveTaskBanner';
 import { PresalesProposalEditor } from './PresalesProposalEditor';
 import { PresalesProposalsList } from './PresalesProposalsList';
+import { PresalesTierSelector } from './PresalesTierSelector';
 import { PresalesUrlForm } from './PresalesUrlForm';
 
 export function PresalesStudioPage() {
@@ -39,6 +41,7 @@ export function PresalesStudioPage() {
   const [autoGenerateMockup, setAutoGenerateMockup] = useState(true);
   const [briefMd, setBriefMd] = useState('');
   const [currency, setCurrency] = useState<PresalesCurrency>('EUR');
+  const [qualityTier, setQualityTier] = useState<PresalesQualityTier>('B');
   const [confidentialMode, setConfidentialMode] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -165,6 +168,7 @@ export function PresalesStudioPage() {
         source_brief_md: briefMd,
         budget_currency: currency,
         confidential_mode: confidentialMode,
+        quality_tier: qualityTier,
       });
       setProposals((prev) => [created, ...prev]);
       setSelectedProposalId(created.id);
@@ -192,6 +196,7 @@ export function PresalesStudioPage() {
           budget_currency: currency,
           confidential_mode: confidentialMode,
           auto_generate_mockup: autoGenerateMockup,
+          quality_tier: qualityTier,
         },
         (task) => setActiveTask(task.status === 'running' ? task : null),
       );
@@ -286,12 +291,14 @@ export function PresalesStudioPage() {
                 websiteUrl={websiteUrl}
                 urlOwnerNote={urlOwnerNote}
                 currency={currency}
+                qualityTier={qualityTier}
                 autoGenerateMockup={autoGenerateMockup}
                 generating={generating}
                 activeTask={activeTask}
                 onWebsiteUrlChange={setWebsiteUrl}
                 onOwnerNoteChange={setUrlOwnerNote}
                 onCurrencyChange={setCurrency}
+                onQualityTierChange={setQualityTier}
                 onAutoGenerateMockupChange={setAutoGenerateMockup}
                 onSubmit={(e) => void handleGenerateFromUrl(e)}
               />
@@ -370,9 +377,11 @@ export function PresalesStudioPage() {
                   </label>
                 </div>
 
+                <PresalesTierSelector value={qualityTier} onChange={setQualityTier} />
+
                 <ActionButton type="submit" loading={generating} className="w-full">
                   <Sparkles className="h-4 w-4" />
-                  {generating ? 'Estimando...' : 'Generar Estimación IA'}
+                  {generating ? 'Estimando...' : `Generar Estimación IA (Tier ${qualityTier})`}
                 </ActionButton>
               </form>
             )}

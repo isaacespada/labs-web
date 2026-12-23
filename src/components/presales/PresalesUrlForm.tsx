@@ -9,18 +9,25 @@
 import { Sparkles } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
-import type { PresalesAsyncTask, PresalesCurrency } from '@/lib/brain/presales.client';
+import type {
+  PresalesAsyncTask,
+  PresalesCurrency,
+  PresalesQualityTier,
+} from '@/lib/brain/presales.client';
+import { PresalesTierSelector } from './PresalesTierSelector';
 
 interface PresalesUrlFormProps {
   websiteUrl: string;
   urlOwnerNote: string;
   currency: PresalesCurrency;
+  qualityTier: PresalesQualityTier;
   autoGenerateMockup: boolean;
   generating: boolean;
   activeTask: PresalesAsyncTask | null;
   onWebsiteUrlChange: (v: string) => void;
   onOwnerNoteChange: (v: string) => void;
   onCurrencyChange: (v: PresalesCurrency) => void;
+  onQualityTierChange: (v: PresalesQualityTier) => void;
   onAutoGenerateMockupChange: (v: boolean) => void;
   onSubmit: (e: FormEvent) => void;
 }
@@ -29,12 +36,14 @@ export function PresalesUrlForm({
   websiteUrl,
   urlOwnerNote,
   currency,
+  qualityTier,
   autoGenerateMockup,
   generating,
   activeTask,
   onWebsiteUrlChange,
   onOwnerNoteChange,
   onCurrencyChange,
+  onQualityTierChange,
   onAutoGenerateMockupChange,
   onSubmit,
 }: PresalesUrlFormProps) {
@@ -90,6 +99,11 @@ export function PresalesUrlForm({
           <span>Crear maqueta ya</span>
         </label>
       </div>
+      <PresalesTierSelector
+        value={qualityTier}
+        onChange={onQualityTierChange}
+        disabled={Boolean(activeTask)}
+      />
       <ActionButton
         type="submit"
         loading={isRunning}
@@ -97,7 +111,9 @@ export function PresalesUrlForm({
         className="w-full"
       >
         <Sparkles className="h-4 w-4" />
-        {isRunning ? (activeTask?.stage || 'Analizando y diseñando...') : 'Auditar web y crear maqueta'}
+        {isRunning
+          ? activeTask?.stage || 'Analizando y diseñando...'
+          : `Auditar web y crear maqueta (Tier ${qualityTier})`}
       </ActionButton>
     </form>
   );

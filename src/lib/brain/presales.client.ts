@@ -5,12 +5,14 @@ import { clientLeadSchema, type ClientLead } from './brain.schemas';
 export const presalesStatusSchema = z.enum(['draft', 'published', 'archived']);
 export const presalesComplexitySchema = z.enum(['S', 'M', 'L', 'XL']);
 export const presalesCurrencySchema = z.enum(['EUR', 'USD']);
+export const presalesQualityTierSchema = z.enum(['C', 'B', 'A', 'S']);
 
 export const presalesProposalSchema = z.object({
   id: z.string().uuid(),
   lead_id: z.string().uuid(),
   title: z.string(),
   status: presalesStatusSchema,
+  quality_tier: presalesQualityTierSchema.default('B'),
   confidential_mode: z.boolean(),
   source_brief_md: z.string(),
   source_website_url: z.string().nullable().default(null),
@@ -59,6 +61,7 @@ export type ClientPresalesProposal = z.infer<typeof clientPresalesProposalSchema
 export type PresalesComplexity = z.infer<typeof presalesComplexitySchema>;
 export type PresalesCurrency = z.infer<typeof presalesCurrencySchema>;
 export type PresalesStatus = z.infer<typeof presalesStatusSchema>;
+export type PresalesQualityTier = 'C' | 'B' | 'A';
 
 export const presalesAsyncTaskSchema = z.object({
   taskId: z.string(),
@@ -127,6 +130,7 @@ export const presalesApi = {
     source_brief_md: string;
     budget_currency: PresalesCurrency;
     confidential_mode: boolean;
+    quality_tier?: PresalesQualityTier;
   }): Promise<PresalesProposal> =>
     brainRequest('/api/v1/presales/admin/proposals/estimate', presalesProposalSchema, {
       method: 'POST',
@@ -155,6 +159,7 @@ export const presalesApi = {
       budget_currency: PresalesCurrency;
       confidential_mode: boolean;
       auto_generate_mockup: boolean;
+      quality_tier?: PresalesQualityTier;
     },
     onUpdate?: (task: PresalesAsyncTask) => void,
   ): Promise<{
@@ -202,15 +207,17 @@ export const presalesApi = {
     proposalId: string,
     designInstructions?: string,
     onUpdate?: (task: PresalesAsyncTask) => void,
+    qualityTier?: PresalesQualityTier,
   ): Promise<PresalesProposal> => {
+    const body: Record<string, unknown> = {};
+    if (designInstructions?.trim()) body.design_instructions = designInstructions.trim();
+    if (qualityTier) body.quality_tier = qualityTier;
     const task = await brainRequest(
       `/api/v1/presales/admin/proposals/${encodeURIComponent(proposalId)}/mockup-async`,
       presalesAsyncTaskSchema,
       {
         method: 'POST',
-        body: JSON.stringify(
-          designInstructions?.trim() ? { design_instructions: designInstructions.trim() } : {},
-        ),
+        body: JSON.stringify(body),
       },
     );
     onUpdate?.(task);
@@ -221,13 +228,17 @@ export const presalesApi = {
     proposalId: string,
     hotfixInstruction: string,
     onUpdate?: (task: PresalesAsyncTask) => void,
+    qualityTier?: PresalesQualityTier,
   ): Promise<PresalesProposal> => {
     const task = await brainRequest(
       `/api/v1/presales/admin/proposals/${encodeURIComponent(proposalId)}/mockup/hotfix-async`,
       presalesAsyncTaskSchema,
       {
         method: 'POST',
-        body: JSON.stringify({ hotfix_instruction: hotfixInstruction.trim() }),
+        body: JSON.stringify({
+          hotfix_instruction: hotfixInstruction.trim(),
+          ...(qualityTier ? { quality_tier: qualityTier } : {}),
+        }),
       },
     );
     onUpdate?.(task);
