@@ -237,16 +237,13 @@ export function LivingBrainPanel({
       const snapshot = await livingBrainApi.exportBackup();
       const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      try {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `espadaworks-brain-backup-${snapshot.exportedAt.slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `espadaworks-brain-backup-${snapshot.exportedAt.slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice(`Backup descargado (SHA-256 ${snapshot.checksumSha256.slice(0, 12)}).`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo descargar el backup JSON');
