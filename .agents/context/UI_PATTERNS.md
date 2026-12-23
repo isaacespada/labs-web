@@ -72,7 +72,7 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/presales/PresalesProposalsList.tsx` (`@tag:ui:component`) — Lista de propuestas generadas y selección activa en `/brain/presales`.
    - `src/components/presales/PresalesBudgetBox.tsx` (`@tag:ui:component`) — Editor de rango económico privado (EUR/USD) y control de visibilidad para cliente.
    - `src/components/presales/PresalesShareBar.tsx` (`@tag:ui:card`) — Barra Owner para crear, copiar para WhatsApp, abrir y revocar enlaces de presentación sin login `/preview/[token]`.
-   - `src/components/presales/PresalesProposalEditor.tsx` (`@tag:ui:card`) — Editor Owner de estimación pre-venta, rango orientativo privado/opt-in, barra de hotfixes y publicación en `/portal`.
-   - `src/components/presales/PresalesStudioPage.tsx` (`@tag:ui:screen`) — Estudio privado `/brain/presales` con generador dual (**Desde URL** y **Desde solicitud**).
+   - `src/components/presales/PresalesProposalEditor.tsx` (`@tag:ui:card`) — Editor Owner de estimación pre-venta, rango orientativo privado/opt-in, selector compacto de Tier con CTAs `(Tier X)` en regeneración y hotfixes, y publicación en `/portal`.
+   - `src/components/presales/PresalesStudioPage.tsx` (`@tag:ui:screen`) — Estudio privado `/brain/presales` con generador dual (**Desde URL** y **Desde solicitud**) cuyo Tier inicial se sincroniza en vivo con `brain_process_tiers`.
    - `src/components/presales/PublicPreviewPage.tsx` (`@tag:ui:screen`) — Presentación pública sin login `/preview/[token]` con maqueta interactiva, auditoría/alcance y CTA comercial.
    - `src/components/portal/ClientProposalCard.tsx` (`@tag:ui:card`) — Tarjeta de propuesta y maqueta interactiva publicada dentro de `/portal`.
