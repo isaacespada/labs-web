@@ -100,7 +100,11 @@ export function GoldenEvalsPanel() {
     }
   }
 
-  async function handleSaveEdit(id: string, expectedVerdict: UrlVerdictCode, notes: string) {
+  async function handleSaveEdit(
+    id: string,
+    expectedVerdict: UrlVerdictCode,
+    notes: string,
+  ): Promise<boolean> {
     setBusyCaseId(id);
     setError(null);
     try {
@@ -109,8 +113,10 @@ export function GoldenEvalsPanel() {
         notes: notes.trim(),
       });
       await loadAll();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar el cambio');
+      return false;
     } finally {
       setBusyCaseId(null);
     }

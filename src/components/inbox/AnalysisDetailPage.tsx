@@ -62,6 +62,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
 
   async function handleApprove() {
     setBusy(true);
+    setError(null);
     setNotice(null);
     try {
       const res = await brainApi.submitAnalysisFeedback(id, { feedback: 'approved' });
@@ -77,6 +78,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
   async function handleCorrect(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
+    setError(null);
     setNotice(null);
     try {
       const res = await brainApi.submitAnalysisFeedback(id, {

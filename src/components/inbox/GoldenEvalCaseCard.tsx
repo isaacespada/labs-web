@@ -38,7 +38,7 @@ function getCaseExpectedAssets(item: EvalCase): string[] {
 interface GoldenEvalCaseCardProps {
   item: EvalCase;
   busy: boolean;
-  onSaveEdit: (id: string, expectedVerdict: UrlVerdictCode, notes: string) => Promise<void>;
+  onSaveEdit: (id: string, expectedVerdict: UrlVerdictCode, notes: string) => Promise<boolean>;
   onToggleActive: (item: EvalCase) => Promise<void>;
   onDelete: (item: EvalCase) => Promise<void>;
 }
@@ -57,8 +57,8 @@ export function GoldenEvalCaseCard({
   const [editNotes, setEditNotes] = useState(item.notes);
 
   async function handleSave() {
-    await onSaveEdit(item.id, editVerdict, editNotes);
-    setEditing(false);
+    const ok = await onSaveEdit(item.id, editVerdict, editNotes);
+    if (ok) setEditing(false);
   }
 
   return (
