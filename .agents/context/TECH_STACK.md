@@ -72,7 +72,7 @@ labs-web/
     │       ├── portal.client.ts
     │       ├── presales.client.ts       # Polling asíncrono, cancelación STOP y quality_tier C/B/A
     │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
-    │       ├── living-brain.client.ts   # Capa 6: Working Memory, Pending Actions, Episodic, Reflect
+    │       ├── living-brain.client.ts   # Capa 6: Working Memory, Pending Actions, Episodic, Process Tiers, Reflect
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
@@ -127,10 +127,12 @@ labs-web/
     │   │   ├── PresalesTierSelector.tsx
     │   │   ├── PresalesUrlForm.tsx
     │   │   └── PublicPreviewPage.tsx
-    │   ├── assistant/            # Capas 5a–6 (Owner): Cerebro Vivo, Voz, Opciones Dinámicas y Reply
+    │   ├── assistant/            # Capas 5a–6 (Owner): Cerebro Vivo, Voz, Opciones Dinámicas, Tiers IA y Reply
     │   │   ├── AssistantMessageBubble.tsx
     │   │   ├── AssistantPage.tsx
+    │   │   ├── EpisodicMemoryTab.tsx
     │   │   ├── LivingBrainPanel.tsx
+    │   │   ├── ProcessTiersTab.tsx
     │   │   ├── VoiceSettingsBar.tsx
     │   │   └── WorkingMemoryTab.tsx
     │   └── portal/               # Capa 4 + 4.5 (Multi-Tenant): Hub de Servicios + propuestas/maquetas
