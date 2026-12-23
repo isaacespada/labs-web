@@ -50,6 +50,7 @@ export function ProcessTiersTab({ tiers, busyKey, onChangeTier }: ProcessTiersTa
         <div className="grid gap-2.5 md:grid-cols-2">
           {tiers.map((item) => {
             const isBusy = busyKey === `tier:${item.process_key}`;
+            const anyTierBusy = Boolean(busyKey?.startsWith('tier:'));
             return (
               <div
                 key={item.process_key}
@@ -79,12 +80,12 @@ export function ProcessTiersTab({ tiers, busyKey, onChangeTier }: ProcessTiersTa
                         <button
                           key={choice.id}
                           type="button"
-                          disabled={isBusy || active}
+                          disabled={anyTierBusy || active}
                           title={choice.hint}
                           onClick={() => onChangeTier(item.process_key, item.label, choice.id)}
                           className={`rounded-md px-2 py-1 text-[11px] transition ${
                             active ? activeClass : 'text-fg-muted hover:text-fg'
-                          } disabled:cursor-default ${isBusy && !active ? 'opacity-40' : ''}`}
+                          } disabled:cursor-default ${anyTierBusy && !active ? 'opacity-40' : ''}`}
                         >
                           {choice.label}
                         </button>
