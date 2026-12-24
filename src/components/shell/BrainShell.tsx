@@ -10,6 +10,7 @@ import {
   Activity,
   ClipboardList,
   Database,
+  Globe,
   Inbox,
   ListChecks,
   LogOut,
@@ -116,7 +117,14 @@ export function BrainShell({ ownerEmail, children }: BrainShellProps) {
           </div>
         </nav>
 
-        <div className="border-t border-border pt-4">
+        <div className="border-t border-border pt-3">
+          <Link
+            href="/"
+            className="mb-3 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-fg-muted transition hover:bg-surface-muted hover:text-fg"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            Volver a la web
+          </Link>
           <div className="truncate px-2 text-xs text-fg-muted" title={ownerEmail}>
             {ownerEmail}
           </div>
@@ -142,6 +150,14 @@ export function BrainShell({ ownerEmail, children }: BrainShellProps) {
               EspadaWorks
             </Link>
             <div className="flex items-center gap-2">
+              <Link
+                href="/"
+                aria-label="Volver a la web"
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1.5 text-xs text-fg-muted hover:text-fg"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>Web</span>
+              </Link>
               <ThemeToggleButton />
               <button
                 type="button"

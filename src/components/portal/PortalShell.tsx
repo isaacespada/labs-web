@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { ArrowLeft, LogOut } from 'lucide-react';
+import { ArrowLeft, Globe, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -43,6 +43,13 @@ export function PortalShell({ userEmail, role, children }: PortalShellProps) {
           </Link>
 
           <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Web</span>
+            </Link>
             {role === 'owner' && (
               <Link
                 href="/brain/clients"
