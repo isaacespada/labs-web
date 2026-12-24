@@ -78,8 +78,15 @@ export function GoldenEvalsPanel() {
         const sep = targetSelection.indexOf('::');
         const provider = targetSelection.slice(0, sep) as TestableModel['provider'];
         const model = targetSelection.slice(sep + 2);
+        const selected = models.find((m) => m.provider === provider && m.model === model);
+        const derivedTier: 'C' | 'B' | 'A' =
+          selected?.is_free_tier || (selected?.output_cost_per_1m_usd ?? 0) <= 2
+            ? 'C'
+            : (selected?.output_cost_per_1m_usd ?? 0) <= 11
+              ? 'B'
+              : 'A';
         summary = await evalsApi.runSuite({
-          tier: 'A',
+          tier: derivedTier,
           target_provider: provider,
           target_model: model,
         });

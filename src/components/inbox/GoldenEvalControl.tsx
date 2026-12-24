@@ -73,6 +73,9 @@ export function GoldenEvalControl({
 
   async function handleDelete() {
     if (!evalCaseId) return;
+    if (!window.confirm('¿Eliminar definitivamente este Golden Eval y su historial de ejecuciones?')) {
+      return;
+    }
     setBusy(true);
     try {
       await evalsApi.deleteCase(evalCaseId);
