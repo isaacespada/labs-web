@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.3 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Backup/Restore 3-2-1 + Reanálisis in-place)
+> **Versión:** 2.4 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Golden Evals con activos Jaccard + Backup/Restore 3-2-1 + Reanálisis in-place)
 
 ---
 
@@ -89,7 +89,7 @@ labs-web/
     │   │   └── LandingPage.tsx
     │   ├── auth/                 # Login privado owner / clientes
     │   │   └── LoginPage.tsx
-    │   ├── shell/                # Navegación y layout privado de /brain (responsive móvil + desktop)
+    │   ├── shell/                # Navegación y layout privado de /brain (responsive móvil + desktop + Volver a la web)
     │   │   └── BrainShell.tsx
     │   ├── dashboard/            # Salud del motor, presupuesto Free-First y Backup JSON
     │   │   └── BrainDashboardPage.tsx
@@ -100,12 +100,13 @@ labs-web/
     │   │   └── AssetDetailPage.tsx
     │   ├── jobs/                 # Visor de cola brain_jobs + Ping E2E
     │   │   └── JobsListPage.tsx
-    │   ├── inbox/                # Capa 2 + 6: Analizador de URLs, Abogado del Diablo, /reanalyze en vivo y Golden Evals
+    │   ├── inbox/                # Capa 2 + 6: Analizador de URLs, Abogado del Diablo, /reanalyze en vivo y Golden Evals con activos
     │   │   ├── VerdictBadge.tsx
     │   │   ├── InboxListPage.tsx
     │   │   ├── GoldenEvalControl.tsx
     │   │   ├── GoldenEvalsPanel.tsx
     │   │   ├── GoldenEvalCaseCard.tsx
+    │   │   ├── AnalysisCorrectionForm.tsx
     │   │   ├── AnalysisCriticCard.tsx
     │   │   └── AnalysisDetailPage.tsx
     │   ├── radar/                # Capa 3 + 6: Radar Autónomo 24/7 + Fuentes + Briefings + Reanalizar por tarjeta

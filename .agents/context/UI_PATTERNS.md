@@ -1,7 +1,7 @@
 # 🎨 Patrones de Diseño y Componentes Canónicos — `labs-web` (UI_PATTERNS.md)
 
 > **Guía canónica AI-First de interfaz de usuario para `labs-web`.**
-> **Versión:** 0.2 (Identidad propia 100% web, independiente de Gordite, optimizada para el indexador de `la-churreria`).
+> **Versión:** 0.3 (Identidad propia 100% web, independiente de Gordite, optimizada para el indexador de `la-churreria` y Client-Ready by Design).
 
 ---
 
@@ -48,12 +48,13 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/ui/SurfaceCard.tsx` (`@tag:ui:card`) — Contenedor de superficie canónico.
    - `src/components/ui/StatusBadge.tsx` (`@tag:ui:component`) — Insignia semántica (`neutral`, `success`, `warning`, `danger`, `info`).
    - `src/components/ui/DialogModal.tsx` (`@tag:ui:modal`) — Envoltorio canónico de modal web.
-   - `src/components/shell/BrainShell.tsx` (`@tag:ui:modal`) — Navegación privada de `/brain/*`.
+   - `src/components/shell/BrainShell.tsx` (`@tag:ui:modal`) — Navegación privada de `/brain/*` (escritorio y móvil) con acceso directo **`Volver a la web`** (`href="/"`).
    - `src/components/inbox/VerdictBadge.tsx` (`@tag:ui:component`) — Insignias canónicas de veredicto (`VerdictBadge`) y calidad de extracción (`ExtractionQualityBadge`).
-   - `src/components/inbox/GoldenEvalControl.tsx` (`@tag:ui:component`) — Control de 3 estados (no marcado, marcado activo con estrella amarilla, marcado deprecado) y 4 acciones (marcar, deprecar, reactivar, eliminar) en `/brain/inbox/[id]`.
-   - `src/components/inbox/GoldenEvalsPanel.tsx` (`@tag:ui:panel`) — Pestaña **⭐ Golden Evals** dentro de `/brain/inbox`: selector de Tier (`C/B/A`) o modelo concreto de `brain_model_routing`, ejecución con motivos del modelo por resultado, corte preventivo Cloudflare e historial de pasadas.
-   - `src/components/inbox/GoldenEvalCaseCard.tsx` (`@tag:ui:card`) — Tarjeta de caso Golden Eval con edición rápida de veredicto esperado, archivado/reactivación (`is_active`), eliminación y aviso visual de vigencia (`>90 días`).
-   - `src/components/inbox/AnalysisCriticCard.tsx` (`@tag:ui:card`) — Bloques modulares de la ficha `/brain/inbox/[id]`: tarjeta del Abogado del Diablo (`AnalysisCriticCard`), activos impactados (`AnalysisMatchedAssetsCard`) y evidencias/pasos (`AnalysisEvidenceSections`).
+   - `src/components/inbox/GoldenEvalControl.tsx` (`@tag:ui:component`) — Control de 3 estados (no marcado, marcado activo con estrella amarilla, marcado deprecado) y 4 acciones (marcar, deprecar, reactivar, eliminar con confirmación `window.confirm`) en `/brain/inbox/[id]`.
+   - `src/components/inbox/GoldenEvalsPanel.tsx` (`@tag:ui:panel`) — Pestaña **⭐ Golden Evals** dentro de `/brain/inbox`: selector de Tier (`C/B/A`) o modelo concreto de `brain_model_routing` (derivando el `tier` veraz según coste del modelo), ejecución con motivos del modelo y diagnóstico ámbar separado cuando el veredicto acierta pero fallan los activos (`Jaccard < 0.5`), corte preventivo Cloudflare e historial de pasadas.
+   - `src/components/inbox/GoldenEvalCaseCard.tsx` (`@tag:ui:card`) — Tarjeta de caso Golden Eval con edición rápida de veredicto esperado y chips dinámicos clicables de activos afectados (auto-limpiados en `DISCARD`/`NEW_PRODUCT_IDEA`), banner ámbar de desajuste de activos, archivado/reactivación (`is_active`), eliminación y aviso visual de vigencia (`>90 días`).
+   - `src/components/inbox/AnalysisCorrectionForm.tsx` (`@tag:ui:component`) — Formulario de corrección de criterio en `/brain/inbox/[id]` con veredicto esperado, chips dinámicos clicables de activos impactados (auto-limpiados en `DISCARD`/`NEW_PRODUCT_IDEA`), lección/razón y captura/sincronización opcional hacia `brain_eval_cases`.
+   - `src/components/inbox/AnalysisCriticCard.tsx` (`@tag:ui:card`) — Bloques modulares de la ficha `/brain/inbox/[id]`: resumen ejecutivo (`AnalysisSummaryCard`), tarjeta del Abogado del Diablo (`AnalysisCriticCard`), activos impactados (`AnalysisMatchedAssetsCard`) y evidencias/pasos (`AnalysisEvidenceSections`).
    - `src/components/radar/RadarBadges.tsx` (`@tag:ui:component`) — Insignias de relevancia (`RadarRelevanceBadge`) y acción recomendada (`RadarActionBadge`).
    - `src/components/radar/RadarBriefingCard.tsx` (`@tag:ui:card`) — Tarjeta del briefing diario con selector de historial y disparo manual.
    - `src/components/radar/RadarItemCard.tsx` (`@tag:ui:card`) — Tarjeta individual de señal del Radar con acciones `Fuente`, `Profundizar / Ver análisis profundo`, **`Reanalizar` en vivo**, `A Backlog` y `Descartar`.
@@ -64,7 +65,7 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/assets/AssetReposCard.tsx` (`@tag:ui:card`) — Gestor de repositorios Git vinculados (`repo_refs`) y botón de sincronización `[AUTO-GIT]` a 0 €.
    - `src/components/public/LeadRequestForm.tsx` (`@tag:ui:component`) — Formulario comercial autenticado con correo bloqueado al JWT verificado (exige cuenta para evitar spam).
    - `src/components/clients/ClientProjectAdminCard.tsx` (`@tag:ui:card`) — Ficha comercial Owner de cliente contratado (`service_name`, `venom_version`, `control_panel_url` y accesos a `/portal`).
-   - `src/components/portal/PortalShell.tsx` (`@tag:ui:modal`) — Layout aislado del Hub de Servicios Contratados (`/portal`).
+   - `src/components/portal/PortalShell.tsx` (`@tag:ui:modal`) — Layout aislado del Hub de Servicios Contratados (`/portal`) con acceso directo **`Volver a la web`** (`href="/"`).
    - `src/components/assistant/AssistantPage.tsx` (`@tag:ui:panel`) — Historial persistente de Telegram Voz y chat directo en `/brain/assistant` con barra de cita (*Reply*), respeto al canal de sesión activo y recarga en vivo de acciones pendientes.
    - `src/components/assistant/AssistantMessageBubble.tsx` (`@tag:ui:component`) — Burbuja de mensaje con traza de herramientas, botones dinámicos (`approve_action` / `follow_up` / `reject_action`) con estado resuelto atenuado, botón **Responder** y limpieza de HTML heredado.
    - `src/components/assistant/LivingBrainPanel.tsx` (`@tag:ui:panel`) — Panel de Capa 6 en `/brain/assistant`: pestañas *Aprobaciones*, *Working Memory*, *Memoria Episódica* y *Tiers IA*, más acciones rápidas **`Backup JSON`** (descarga 1 clic) y **`Restaurar`** (abre `BackupRestoreModal.tsx`).
