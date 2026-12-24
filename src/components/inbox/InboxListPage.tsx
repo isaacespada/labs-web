@@ -34,23 +34,27 @@ export function InboxListPage() {
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [reanalyzingId, setReanalyzingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadItems = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await brainApi.listAnalyses({
-        verdict: filter === 'ALL' ? undefined : filter,
-        limit: 40,
-      });
-      setItems(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error cargando análisis');
-    } finally {
-      setLoading(false);
-    }
-  }, [filter]);
+  const loadItems = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      if (!silent) setError(null);
+      try {
+        const data = await brainApi.listAnalyses({
+          verdict: filter === 'ALL' ? undefined : filter,
+          limit: 40,
+        });
+        setItems(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Error cargando análisis');
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [filter],
+  );
 
   useEffect(() => {
     void loadItems();
@@ -62,9 +66,22 @@ export function InboxListPage() {
       (i) => i.status === 'queued' || i.status === 'extracting' || i.status === 'analyzing',
     );
     if (!hasInFlight) return;
-    const timer = setInterval(() => void loadItems(), 4000);
+    const timer = setInterval(() => void loadItems(true), 4000);
     return () => clearInterval(timer);
   }, [items, loadItems]);
+
+  async function handleReanalyzeItem(analysisId: string) {
+    setReanalyzingId(analysisId);
+    setError(null);
+    try {
+      const updated = await brainApi.reanalyzeAnalysis(analysisId);
+      setItems((prev) => prev.map((it) => (it.id === analysisId ? updated : it)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo relanzar el análisis');
+    } finally {
+      setReanalyzingId(null);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -232,13 +249,34 @@ export function InboxListPage() {
                   </a>
                 </div>
 
-                <Link
-                  href={`/brain/inbox/${item.id}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-medium hover:bg-surface-muted"
-                >
-                  Ver ficha
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="flex shrink-0 items-center gap-2">
+                  <ActionButton
+                    variant="secondary"
+                    loading={
+                      reanalyzingId === item.id ||
+                      item.status === 'queued' ||
+                      item.status === 'extracting' ||
+                      item.status === 'analyzing'
+                    }
+                    disabled={
+                      reanalyzingId === item.id ||
+                      item.status === 'queued' ||
+                      item.status === 'extracting' ||
+                      item.status === 'analyzing'
+                    }
+                    onClick={() => void handleReanalyzeItem(item.id)}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Reanalizar
+                  </ActionButton>
+                  <Link
+                    href={`/brain/inbox/${item.id}`}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-medium hover:bg-surface-muted"
+                  >
+                    Ver ficha
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
 
               {item.verdict_json?.executive_summary && (

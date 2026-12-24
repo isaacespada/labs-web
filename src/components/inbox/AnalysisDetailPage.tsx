@@ -8,16 +8,21 @@
 
 import {
   ArrowLeft,
-  CheckCircle2,
   ClipboardMinus,
   ClipboardPlus,
   ExternalLink,
   Pencil,
+  RefreshCw,
   ShieldAlert,
   ThumbsUp,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  AnalysisCriticCard,
+  AnalysisEvidenceSections,
+  AnalysisMatchedAssetsCard,
+} from '@/components/inbox/AnalysisCriticCard';
 import { GoldenEvalControl } from '@/components/inbox/GoldenEvalControl';
 import { ExtractionQualityBadge, VerdictBadge } from '@/components/inbox/VerdictBadge';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -30,6 +35,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
   const [item, setItem] = useState<UrlAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [reanalyzing, setReanalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -40,25 +46,61 @@ export function AnalysisDetailPage({ id }: { id: string }) {
   const [evalIsActive, setEvalIsActive] = useState(true);
   const [backlogItemId, setBacklogItemId] = useState<string | null>(null);
 
-  const loadItem = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await brainApi.getAnalysis(id);
-      setItem(data);
-      setBacklogItemId(data.backlog_item_id ?? null);
-      setEvalIsActive(data.eval_case_is_active !== false);
-      if (data.verdict) setCorrectedVerdict(data.verdict);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error cargando análisis');
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  const isInFlight =
+    item?.status === 'queued' || item?.status === 'extracting' || item?.status === 'analyzing';
+  const wasInFlightRef = useRef(false);
+
+  const loadItem = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      if (!silent) setError(null);
+      try {
+        const data = await brainApi.getAnalysis(id);
+        setItem(data);
+        setBacklogItemId(data.backlog_item_id ?? null);
+        setEvalIsActive(data.eval_case_is_active !== false);
+        if (data.verdict) setCorrectedVerdict(data.verdict);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Error cargando análisis');
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [id],
+  );
 
   useEffect(() => {
     void loadItem();
   }, [loadItem]);
+
+  useEffect(() => {
+    if (wasInFlightRef.current && !isInFlight && item) {
+      setNotice(item.status === 'completed' ? 'Reanálisis completado con los datos actualizados.' : null);
+    }
+    wasInFlightRef.current = Boolean(isInFlight);
+    if (!isInFlight) return;
+    const timer = setInterval(() => void loadItem(true), 3500);
+    return () => clearInterval(timer);
+  }, [isInFlight, item, loadItem]);
+
+  async function handleReanalyze() {
+    setReanalyzing(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await brainApi.reanalyzeAnalysis(id);
+      setItem((prev) => ({
+        ...updated,
+        backlog_item_id: prev?.backlog_item_id ?? updated.backlog_item_id,
+        eval_case_is_active: prev?.eval_case_is_active ?? updated.eval_case_is_active,
+      }));
+      setNotice('Reanálisis encolado sobre la URL original. Actualizando en vivo automáticamente…');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo relanzar el análisis');
+    } finally {
+      setReanalyzing(false);
+    }
+  }
 
   async function handleApprove() {
     setBusy(true);
@@ -163,35 +205,61 @@ export function AnalysisDetailPage({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href="/brain/inbox"
-          className="mb-2 inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver a Inbox URLs
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{item.title || item.canonical_url}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <VerdictBadge verdict={item.verdict} />
-          {item.impact_score !== null && (
-            <StatusBadge tone={item.impact_score >= 75 ? 'success' : 'info'}>
-              Impacto {item.impact_score}/100
-            </StatusBadge>
-          )}
-          {item.effort_level && <StatusBadge>Esfuerzo: {item.effort_level}</StatusBadge>}
-          <ExtractionQualityBadge quality={item.extraction_quality} />
-          <a
-            href={item.canonical_url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs text-fg-muted hover:underline"
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <Link
+            href="/brain/inbox"
+            className="mb-2 inline-flex items-center gap-1 text-xs text-fg-muted hover:text-fg"
           >
-            Abrir enlace
-            <ExternalLink className="h-3 w-3" />
-          </a>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Volver a Inbox URLs
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight">{item.title || item.canonical_url}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {isInFlight && <StatusBadge tone="info">Estado: {item.status}</StatusBadge>}
+            <VerdictBadge verdict={item.verdict} />
+            {item.impact_score !== null && (
+              <StatusBadge tone={item.impact_score >= 75 ? 'success' : 'info'}>
+                Impacto {item.impact_score}/100
+              </StatusBadge>
+            )}
+            {item.effort_level && <StatusBadge>Esfuerzo: {item.effort_level}</StatusBadge>}
+            <ExtractionQualityBadge quality={item.extraction_quality} />
+            <a
+              href={item.canonical_url || item.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-mono text-xs text-fg-muted hover:underline"
+            >
+              Abrir enlace
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
         </div>
+
+        <ActionButton
+          variant="secondary"
+          loading={reanalyzing || isInFlight}
+          disabled={reanalyzing || isInFlight}
+          onClick={() => void handleReanalyze()}
+        >
+          <RefreshCw className="h-4 w-4" />
+          {isInFlight ? 'Reanalizando…' : 'Reanalizar'}
+        </ActionButton>
       </div>
+
+      {isInFlight && (
+        <SurfaceCard className="border-sky-500/30 bg-sky-500/5 text-xs text-sky-700 dark:text-sky-300">
+          Re-extrayendo contenido desde la URL original y recalculando el veredicto ({item.status})…
+          Esta ficha se actualizará sola al terminar.
+        </SurfaceCard>
+      )}
+
+      {item.status === 'failed' && item.error_message && (
+        <SurfaceCard className="border-red-500/30 bg-red-500/5 font-mono text-xs text-red-600 dark:text-red-400">
+          Error en último análisis: {item.error_message}
+        </SurfaceCard>
+      )}
 
       {error && (
         <SurfaceCard className="border-red-500/30 bg-red-500/5 text-sm text-red-600 dark:text-red-400">
@@ -238,85 +306,22 @@ export function AnalysisDetailPage({ id }: { id: string }) {
               </div>
             </SurfaceCard>
 
-            <SurfaceCard className="space-y-3">
-              <h2 className="text-base font-semibold">Evidencia citada de la fuente</h2>
-              <ul className="list-disc space-y-1.5 pl-5 text-sm text-fg-muted">
-                {verdict.key_facts_from_source.map((fact, idx) => (
-                  <li key={idx}>{fact}</li>
-                ))}
-              </ul>
-            </SurfaceCard>
-
-            {verdict.next_steps.length > 0 && (
-              <SurfaceCard className="space-y-3">
-                <h2 className="text-base font-semibold">Siguientes pasos sugeridos</h2>
-                <ul className="space-y-2 text-sm">
-                  {verdict.next_steps.map((step, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ul>
-              </SurfaceCard>
-            )}
+            <AnalysisEvidenceSections
+              facts={verdict.key_facts_from_source}
+              nextSteps={verdict.next_steps}
+            />
           </div>
 
           <div className="space-y-5">
             {critic && (
-              <SurfaceCard className="border-amber-500/30 bg-amber-500/5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold">😈 Abogado del Diablo</h2>
-                  <StatusBadge tone={critic.agrees_with_verdict ? 'info' : 'warning'}>
-                    Ajustado: {critic.adjusted_impact_score}/100
-                  </StatusBadge>
-                </div>
-                <p className="text-xs leading-relaxed text-fg">{critic.challenge_summary}</p>
-                {critic.hidden_costs_or_risks.length > 0 && (
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase text-fg-muted">
-                      Costes / riesgos ocultos
-                    </div>
-                    <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-fg-muted">
-                      {critic.hidden_costs_or_risks.map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {critic.hype_warnings.length > 0 && (
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase text-fg-muted">
-                      Alertas de humo
-                    </div>
-                    <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-fg-muted">
-                      {critic.hype_warnings.map((w, i) => (
-                        <li key={i}>{w}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <div className="font-mono text-[10px] text-fg-muted">
-                  Critic: {item.critic_provider} / {item.critic_model}
-                </div>
-              </SurfaceCard>
+              <AnalysisCriticCard
+                critic={critic}
+                provider={item.critic_provider}
+                model={item.critic_model}
+              />
             )}
 
-            <SurfaceCard className="space-y-3">
-              <h2 className="text-sm font-semibold">Activos impactados</h2>
-              {verdict.matched_assets.length === 0 ? (
-                <p className="text-xs text-fg-muted">Sin encaje directo con activos actuales.</p>
-              ) : (
-                <div className="space-y-2">
-                  {verdict.matched_assets.map((m) => (
-                    <div key={m.slug} className="rounded-lg border border-border bg-bg p-2.5 text-xs">
-                      <div className="font-mono font-semibold text-fg">{m.slug}</div>
-                      <p className="mt-1 text-fg-muted">{m.reason}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </SurfaceCard>
+            <AnalysisMatchedAssetsCard assets={verdict.matched_assets} />
 
             <SurfaceCard className="space-y-3">
               <h2 className="text-sm font-semibold">Feedback opcional (1 clic)</h2>
@@ -324,6 +329,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                 <ActionButton
                   variant={item.owner_feedback === 'approved' ? 'primary' : 'secondary'}
                   loading={busy}
+                  disabled={busy || isInFlight}
                   onClick={() => void handleApprove()}
                 >
                   <ThumbsUp className="h-3.5 w-3.5" />
@@ -331,6 +337,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                 </ActionButton>
                 <ActionButton
                   variant={showCorrectForm ? 'primary' : 'secondary'}
+                  disabled={busy || isInFlight}
                   onClick={() => setShowCorrectForm((v) => !v)}
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -340,7 +347,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                   analysisId={id}
                   evalCaseId={item.promoted_to_eval_case_id}
                   isActive={evalIsActive}
-                  disabled={busy}
+                  disabled={busy || isInFlight}
                   onEvalStateChange={handleEvalStateChange}
                   onNotice={(msg) => {
                     setError(null);
@@ -354,6 +361,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                 <ActionButton
                   variant={backlogItemId ? 'secondary' : 'primary'}
                   loading={busy}
+                  disabled={busy || isInFlight}
                   onClick={() => void handleToggleBacklog()}
                   className={
                     backlogItemId

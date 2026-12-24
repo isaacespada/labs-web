@@ -213,6 +213,15 @@ export const brainApi = {
       },
     ),
 
+  reanalyzeAnalysis: (
+    id: string,
+    payload?: { quality_tier?: 'C' | 'B' | 'A' },
+  ): Promise<UrlAnalysis> =>
+    brainRequest(`/api/v1/analyzer/${encodeURIComponent(id)}/reanalyze`, urlAnalysisSchema, {
+      method: 'POST',
+      body: JSON.stringify(payload ?? {}),
+    }),
+
   getMemoryBackupSnapshot: (): Promise<MemoryBackupSnapshot> =>
     brainRequest('/api/v1/memory/backup-snapshot', memoryBackupSnapshotSchema),
 
@@ -271,6 +280,19 @@ export const brainApi = {
     brainRequest(
       `/api/v1/radar/items/${encodeURIComponent(id)}/promote`,
       z.object({ item: radarItemSchema, analysisId: z.string().uuid() }),
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  reanalyzeRadarItem: (
+    id: string,
+  ): Promise<{ mode: 'deep_analysis' | 'fast_triage'; item: RadarItem; analysisId: string | null }> =>
+    brainRequest(
+      `/api/v1/radar/items/${encodeURIComponent(id)}/reanalyze`,
+      z.object({
+        mode: z.enum(['deep_analysis', 'fast_triage']),
+        item: radarItemSchema,
+        analysisId: z.string().uuid().nullable(),
+      }),
       { method: 'POST', body: JSON.stringify({}) },
     ),
 

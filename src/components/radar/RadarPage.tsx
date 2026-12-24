@@ -6,20 +6,9 @@
  */
 'use client';
 
-import {
-  Bell,
-  ClipboardPlus,
-  Clock,
-  ExternalLink,
-  Microscope,
-  Radar,
-  RefreshCw,
-  XCircle,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { Radar, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type {
@@ -28,24 +17,11 @@ import type {
   RadarRelevance,
   RadarSource,
 } from '@/lib/brain/brain.schemas';
-import { RadarActionBadge, RadarRelevanceBadge } from './RadarBadges';
 import { RadarBriefingCard } from './RadarBriefingCard';
+import { RadarItemCard } from './RadarItemCard';
 import { RadarSourcesCard } from './RadarSourcesCard';
 
 type RadarFilter = 'signal' | 'critical' | 'high' | 'medium' | 'all';
-
-function formatRadarDate(iso: string | null): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleString('es-ES', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 export function RadarPage() {
   const [tab, setTab] = useState<'feed' | 'sources'>('feed');
@@ -63,6 +39,22 @@ export function RadarPage() {
   const [backlogSentIds, setBacklogSentIds] = useState<Record<string, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const watchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const startWatchWindow = useCallback(() => {
+    setWatchingScan(true);
+    if (watchTimerRef.current) clearTimeout(watchTimerRef.current);
+    watchTimerRef.current = setTimeout(() => {
+      setWatchingScan(false);
+      watchTimerRef.current = null;
+    }, 60_000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (watchTimerRef.current) clearTimeout(watchTimerRef.current);
+    };
+  }, []);
 
   const hasPendingItems = items.some((i) => i.triage_status === 'pending');
 
@@ -112,8 +104,7 @@ export function RadarPage() {
     setError(null);
     try {
       const res = await brainApi.pollRadarNow();
-      setWatchingScan(true);
-      setTimeout(() => setWatchingScan(false), 60_000);
+      startWatchWindow();
       setNotice(
         `Escaneo encolado para ${res.enqueued} fuente(s) activa(s). Actualizando en vivo automáticamente…`,
       );
@@ -148,6 +139,28 @@ export function RadarPage() {
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo promover al Inbox');
+    } finally {
+      setBusyItemId(null);
+    }
+  }
+
+  async function handleReanalyze(itemId: string) {
+    setBusyItemId(itemId);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await brainApi.reanalyzeRadarItem(itemId);
+      setItems((prev) => prev.map((it) => (it.id === itemId ? res.item : it)));
+      if (res.mode === 'deep_analysis') {
+        startWatchWindow();
+        setNotice(
+          'Reanálisis profundo encolado en Inbox. La tarjeta del Radar se actualizará automáticamente al terminar…',
+        );
+      } else {
+        setNotice('Triaje rápido (0 €) relanzado. Actualizando en vivo automáticamente…');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo relanzar el análisis');
     } finally {
       setBusyItemId(null);
     }
@@ -287,115 +300,16 @@ export function RadarPage() {
           ) : (
             <div className="space-y-3">
               {items.map((item) => (
-                <SurfaceCard key={item.id} className="space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <RadarRelevanceBadge
-                          relevance={item.relevance}
-                          score={item.relevance_score}
-                        />
-                        <RadarActionBadge action={item.recommended_action} />
-                        <StatusBadge>{item.source_name}</StatusBadge>
-                        {item.matched_asset_slugs.map((slug) => (
-                          <StatusBadge key={slug} tone="info">
-                            {slug}
-                          </StatusBadge>
-                        ))}
-                        {item.alerted_via_telegram_at && (
-                          <StatusBadge tone="danger">
-                            <Bell className="h-3 w-3" />
-                            Alertada Telegram
-                          </StatusBadge>
-                        )}
-                        {item.promoted_analysis_id && (
-                          <StatusBadge tone="success">Profundizado</StatusBadge>
-                        )}
-                      </div>
-
-                      <h3 className="text-base font-semibold leading-snug">{item.title}</h3>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-fg-muted">
-                        {formatRadarDate(item.published_at) && (
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            Publicada: {formatRadarDate(item.published_at)}
-                          </span>
-                        )}
-                        <span>Detectada: {formatRadarDate(item.created_at)}</span>
-                      </div>
-                      {item.summary_es && (
-                        <p className="text-sm text-fg-muted">{item.summary_es}</p>
-                      )}
-                      {item.why_it_matters && (
-                        <p className="text-xs text-fg">
-                          <span className="font-semibold">Impacto:</span> {item.why_it_matters}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      {item.canonical_url.startsWith('http') && (
-                        <a
-                          href={item.canonical_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
-                        >
-                          Fuente
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      )}
-
-                      {item.promoted_analysis_id ? (
-                        <Link
-                          href={`/brain/inbox/${item.promoted_analysis_id}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
-                        >
-                          <Microscope className="h-3.5 w-3.5" />
-                          Ver análisis profundo →
-                        </Link>
-                      ) : (
-                        item.canonical_url.startsWith('http') && (
-                          <ActionButton
-                            variant="secondary"
-                            loading={busyItemId === item.id}
-                            onClick={() => void handlePromote(item.id)}
-                          >
-                            <Microscope className="h-3.5 w-3.5" />
-                            Profundizar en Inbox
-                          </ActionButton>
-                        )
-                      )}
-
-                      {backlogSentIds[item.id] ? (
-                        <Link
-                          href="/brain/backlog"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
-                        >
-                          ✓ En Backlog →
-                        </Link>
-                      ) : (
-                        <ActionButton
-                          variant="secondary"
-                          loading={busyItemId === item.id}
-                          onClick={() => void handleSendToBacklog(item.id)}
-                        >
-                          <ClipboardPlus className="h-3.5 w-3.5" />
-                          A Backlog
-                        </ActionButton>
-                      )}
-
-                      <ActionButton
-                        variant="ghost"
-                        loading={busyItemId === item.id}
-                        onClick={() => void handleDismiss(item.id)}
-                      >
-                        <XCircle className="h-3.5 w-3.5" />
-                        Descartar
-                      </ActionButton>
-                    </div>
-                  </div>
-                </SurfaceCard>
+                <RadarItemCard
+                  key={item.id}
+                  item={item}
+                  busy={busyItemId === item.id}
+                  inBacklog={Boolean(backlogSentIds[item.id])}
+                  onPromote={(id) => void handlePromote(id)}
+                  onReanalyze={(id) => void handleReanalyze(id)}
+                  onSendToBacklog={(id) => void handleSendToBacklog(id)}
+                  onDismiss={(id) => void handleDismiss(id)}
+                />
               ))}
             </div>
           )}
