@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.2 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Backup/Restore 3-2-1)
+> **Versión:** 2.3 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Backup/Restore 3-2-1 + Reanálisis in-place)
 
 ---
 
@@ -100,16 +100,18 @@ labs-web/
     │   │   └── AssetDetailPage.tsx
     │   ├── jobs/                 # Visor de cola brain_jobs + Ping E2E
     │   │   └── JobsListPage.tsx
-    │   ├── inbox/                # Capa 2 + 6: Analizador de URLs, Abogado del Diablo y Banco de Exámenes Golden Evals
+    │   ├── inbox/                # Capa 2 + 6: Analizador de URLs, Abogado del Diablo, /reanalyze en vivo y Golden Evals
     │   │   ├── VerdictBadge.tsx
     │   │   ├── InboxListPage.tsx
     │   │   ├── GoldenEvalControl.tsx
     │   │   ├── GoldenEvalsPanel.tsx
     │   │   ├── GoldenEvalCaseCard.tsx
+    │   │   ├── AnalysisCriticCard.tsx
     │   │   └── AnalysisDetailPage.tsx
-    │   ├── radar/                # Capa 3: Radar Autónomo 24/7 + Fuentes + Briefings
+    │   ├── radar/                # Capa 3 + 6: Radar Autónomo 24/7 + Fuentes + Briefings + Reanalizar por tarjeta
     │   │   ├── RadarBadges.tsx
     │   │   ├── RadarBriefingCard.tsx
+    │   │   ├── RadarItemCard.tsx
     │   │   ├── RadarSourcesCard.tsx
     │   │   └── RadarPage.tsx
     │   ├── backlog/              # Capa 3.5: Bandeja de Decisiones + Comandas Venom

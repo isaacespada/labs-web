@@ -53,8 +53,10 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/inbox/GoldenEvalControl.tsx` (`@tag:ui:component`) — Control de 3 estados (no marcado, marcado activo con estrella amarilla, marcado deprecado) y 4 acciones (marcar, deprecar, reactivar, eliminar) en `/brain/inbox/[id]`.
    - `src/components/inbox/GoldenEvalsPanel.tsx` (`@tag:ui:panel`) — Pestaña **⭐ Golden Evals** dentro de `/brain/inbox`: selector de Tier (`C/B/A`) o modelo concreto de `brain_model_routing`, ejecución con motivos del modelo por resultado, corte preventivo Cloudflare e historial de pasadas.
    - `src/components/inbox/GoldenEvalCaseCard.tsx` (`@tag:ui:card`) — Tarjeta de caso Golden Eval con edición rápida de veredicto esperado, archivado/reactivación (`is_active`), eliminación y aviso visual de vigencia (`>90 días`).
+   - `src/components/inbox/AnalysisCriticCard.tsx` (`@tag:ui:card`) — Bloques modulares de la ficha `/brain/inbox/[id]`: tarjeta del Abogado del Diablo (`AnalysisCriticCard`), activos impactados (`AnalysisMatchedAssetsCard`) y evidencias/pasos (`AnalysisEvidenceSections`).
    - `src/components/radar/RadarBadges.tsx` (`@tag:ui:component`) — Insignias de relevancia (`RadarRelevanceBadge`) y acción recomendada (`RadarActionBadge`).
    - `src/components/radar/RadarBriefingCard.tsx` (`@tag:ui:card`) — Tarjeta del briefing diario con selector de historial y disparo manual.
+   - `src/components/radar/RadarItemCard.tsx` (`@tag:ui:card`) — Tarjeta individual de señal del Radar con acciones `Fuente`, `Profundizar / Ver análisis profundo`, **`Reanalizar` en vivo**, `A Backlog` y `Descartar`.
    - `src/components/radar/RadarSourcesCard.tsx` (`@tag:ui:card`) — Gestión CRUD de fuentes RSS/GitHub y simulador de newsletters.
    - `src/components/backlog/BacklogBadges.tsx` (`@tag:ui:component`) — Insignias de estado y categoría del Backlog de Decisiones.
    - `src/components/backlog/BacklogCreateModal.tsx` (`@tag:ui:modal`) — Modal de creación manual de propuesta en Backlog.
