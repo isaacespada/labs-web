@@ -80,6 +80,33 @@ export function AnalysisMatchedAssetsCard({
   );
 }
 
+export function AnalysisSummaryCard({
+  verdict,
+}: {
+  verdict: NonNullable<UrlAnalysis['verdict_json']>;
+}) {
+  return (
+    <SurfaceCard className="space-y-3">
+      <h2 className="text-base font-semibold">Resumen ejecutivo</h2>
+      <p className="text-sm leading-relaxed text-fg">{verdict.executive_summary}</p>
+      <div className="grid gap-4 pt-2 sm:grid-cols-2">
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
+            Por qué importa
+          </h3>
+          <p className="mt-1 text-sm text-fg-muted">{verdict.why_it_matters}</p>
+        </div>
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
+            Riesgos o ruido
+          </h3>
+          <p className="mt-1 text-sm text-fg-muted">{verdict.risks_or_noise}</p>
+        </div>
+      </div>
+    </SurfaceCard>
+  );
+}
+
 export function AnalysisEvidenceSections({
   facts,
   nextSteps,

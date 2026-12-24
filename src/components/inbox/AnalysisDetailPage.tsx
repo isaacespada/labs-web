@@ -18,10 +18,12 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { AnalysisCorrectionForm } from '@/components/inbox/AnalysisCorrectionForm';
 import {
   AnalysisCriticCard,
   AnalysisEvidenceSections,
   AnalysisMatchedAssetsCard,
+  AnalysisSummaryCard,
 } from '@/components/inbox/AnalysisCriticCard';
 import { GoldenEvalControl } from '@/components/inbox/GoldenEvalControl';
 import { ExtractionQualityBadge, VerdictBadge } from '@/components/inbox/VerdictBadge';
@@ -41,6 +43,8 @@ export function AnalysisDetailPage({ id }: { id: string }) {
 
   const [showCorrectForm, setShowCorrectForm] = useState(false);
   const [correctedVerdict, setCorrectedVerdict] = useState<UrlVerdictCode>('DISCARD');
+  const [correctedAssets, setCorrectedAssets] = useState<string[]>([]);
+  const [availableAssets, setAvailableAssets] = useState<string[]>([]);
   const [correctionNote, setCorrectionNote] = useState('');
   const [alsoSaveEval, setAlsoSaveEval] = useState(true);
   const [evalIsActive, setEvalIsActive] = useState(true);
@@ -55,11 +59,18 @@ export function AnalysisDetailPage({ id }: { id: string }) {
       if (!silent) setLoading(true);
       if (!silent) setError(null);
       try {
-        const data = await brainApi.getAnalysis(id);
+        const [data, assets] = await Promise.all([
+          brainApi.getAnalysis(id),
+          silent ? Promise.resolve(null) : brainApi.listAssets().catch(() => []),
+        ]);
         setItem(data);
         setBacklogItemId(data.backlog_item_id ?? null);
         setEvalIsActive(data.eval_case_is_active !== false);
         if (data.verdict) setCorrectedVerdict(data.verdict);
+        setCorrectedAssets(data.matched_asset_slugs);
+        if (assets) {
+          setAvailableAssets(assets.filter((a) => a.status !== 'archived').map((a) => a.slug));
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Error cargando análisis');
       } finally {
@@ -117,19 +128,38 @@ export function AnalysisDetailPage({ id }: { id: string }) {
     }
   }
 
+  function handleCorrectedVerdictChange(next: UrlVerdictCode) {
+    setCorrectedVerdict(next);
+    if (next === 'DISCARD' || next === 'NEW_PRODUCT_IDEA') {
+      setCorrectedAssets([]);
+    }
+  }
+
+  function handleToggleCorrectedAsset(slug: string) {
+    setCorrectedAssets((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug],
+    );
+  }
+
   async function handleCorrect(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
+      const cleanAssets =
+        correctedVerdict === 'DISCARD' || correctedVerdict === 'NEW_PRODUCT_IDEA'
+          ? []
+          : correctedAssets;
       const res = await brainApi.submitAnalysisFeedback(id, {
         feedback: 'corrected',
         corrected_verdict: correctedVerdict,
+        corrected_asset_slugs: cleanAssets,
         note: correctionNote.trim(),
         also_save_eval: !item?.promoted_to_eval_case_id && alsoSaveEval,
       });
       setItem(res.analysis);
+      setCorrectedAssets(res.analysis.matched_asset_slugs);
       setShowCorrectForm(false);
       setCorrectionNote('');
       const parts: string[] = [];
@@ -287,25 +317,7 @@ export function AnalysisDetailPage({ id }: { id: string }) {
       {verdict && (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-5 lg:col-span-2">
-            <SurfaceCard className="space-y-3">
-              <h2 className="text-base font-semibold">Resumen ejecutivo</h2>
-              <p className="text-sm leading-relaxed text-fg">{verdict.executive_summary}</p>
-              <div className="grid gap-4 pt-2 sm:grid-cols-2">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                    Por qué importa
-                  </h3>
-                  <p className="mt-1 text-sm text-fg-muted">{verdict.why_it_matters}</p>
-                </div>
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                    Riesgos o ruido
-                  </h3>
-                  <p className="mt-1 text-sm text-fg-muted">{verdict.risks_or_noise}</p>
-                </div>
-              </div>
-            </SurfaceCard>
-
+            <AnalysisSummaryCard verdict={verdict} />
             <AnalysisEvidenceSections
               facts={verdict.key_facts_from_source}
               nextSteps={verdict.next_steps}
@@ -338,7 +350,13 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                 <ActionButton
                   variant={showCorrectForm ? 'primary' : 'secondary'}
                   disabled={busy || isInFlight}
-                  onClick={() => setShowCorrectForm((v) => !v)}
+                  onClick={() => {
+                    if (!showCorrectForm && item) {
+                      setCorrectedVerdict(item.verdict ?? 'DISCARD');
+                      setCorrectedAssets(item.matched_asset_slugs);
+                    }
+                    setShowCorrectForm((v) => !v);
+                  }}
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Corregir criterio
@@ -392,41 +410,20 @@ export function AnalysisDetailPage({ id }: { id: string }) {
               </div>
 
               {showCorrectForm && (
-                <form onSubmit={handleCorrect} className="space-y-2.5 border-t border-border pt-3">
-                  <select
-                    value={correctedVerdict}
-                    onChange={(e) => setCorrectedVerdict(e.target.value as UrlVerdictCode)}
-                    className="w-full rounded-lg border border-border bg-bg px-2.5 py-2 text-xs"
-                  >
-                    <option value="NEW_SKILL_VENOM">NEW_SKILL_VENOM</option>
-                    <option value="IMPROVE_EXISTING">IMPROVE_EXISTING</option>
-                    <option value="NEW_PRODUCT_IDEA">NEW_PRODUCT_IDEA</option>
-                    <option value="WATCHLIST">WATCHLIST</option>
-                    <option value="DISCARD">DISCARD</option>
-                  </select>
-                  <textarea
-                    required
-                    rows={3}
-                    value={correctionNote}
-                    onChange={(e) => setCorrectionNote(e.target.value)}
-                    placeholder="¿Qué criterio debe aprender el cerebro para futuros enlaces?"
-                    className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs outline-none focus:border-accent"
-                  />
-                  {!item.promoted_to_eval_case_id && (
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-fg-muted">
-                      <input
-                        type="checkbox"
-                        checked={alsoSaveEval}
-                        onChange={(e) => setAlsoSaveEval(e.target.checked)}
-                        className="rounded border-border"
-                      />
-                      Guardar también como ⭐ Golden Eval (caso trampa para exámenes)
-                    </label>
-                  )}
-                  <ActionButton type="submit" loading={busy} className="w-full">
-                    Guardar corrección en brain_lessons
-                  </ActionButton>
-                </form>
+                <AnalysisCorrectionForm
+                  correctedVerdict={correctedVerdict}
+                  correctedAssets={correctedAssets}
+                  availableAssets={availableAssets}
+                  correctionNote={correctionNote}
+                  alsoSaveEval={alsoSaveEval}
+                  alreadyPromotedToEval={Boolean(item.promoted_to_eval_case_id)}
+                  busy={busy}
+                  onVerdictChange={handleCorrectedVerdictChange}
+                  onToggleAsset={handleToggleCorrectedAsset}
+                  onNoteChange={setCorrectionNote}
+                  onAlsoSaveEvalChange={setAlsoSaveEval}
+                  onSubmit={handleCorrect}
+                />
               )}
 
               <div className="border-t border-border pt-2 font-mono text-[11px] text-fg-muted">

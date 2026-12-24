@@ -181,6 +181,7 @@ export const brainApi = {
       feedback: 'approved' | 'corrected' | 'dismissed';
       note?: string;
       corrected_verdict?: UrlVerdictCode;
+      corrected_asset_slugs?: string[];
       also_save_eval?: boolean;
     },
   ): Promise<{ analysis: UrlAnalysis; createdLessonId: string | null; evalCaseId?: string | null }> =>

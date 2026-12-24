@@ -12,6 +12,7 @@ import { GoldenEvalCaseCard } from '@/components/inbox/GoldenEvalCaseCard';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { brainApi } from '@/lib/brain/brain.client';
 import type { UrlVerdictCode } from '@/lib/brain/brain.schemas';
 import {
   evalsApi,
@@ -23,6 +24,7 @@ import {
 
 export function GoldenEvalsPanel() {
   const [cases, setCases] = useState<EvalCase[]>([]);
+  const [availableAssets, setAvailableAssets] = useState<string[]>([]);
   const [models, setModels] = useState<TestableModel[]>([]);
   const [runs, setRuns] = useState<EvalRunRow[]>([]);
   const [showArchived, setShowArchived] = useState(false);
@@ -37,14 +39,18 @@ export function GoldenEvalsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const [caseList, modelList, runList] = await Promise.all([
+      const [caseList, modelList, runList, assetList] = await Promise.all([
         evalsApi.listCases(true),
         evalsApi.listTestableModels(),
         evalsApi.listRuns(20),
+        brainApi.listAssets().catch(() => []),
       ]);
       setCases(caseList);
       setModels(modelList.filter((m) => m.key_configured));
       setRuns(runList);
+      setAvailableAssets(
+        assetList.filter((a) => a.status !== 'archived').map((a) => a.slug),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando Golden Evals');
     } finally {
@@ -103,6 +109,7 @@ export function GoldenEvalsPanel() {
   async function handleSaveEdit(
     id: string,
     expectedVerdict: UrlVerdictCode,
+    matchedAssetSlugs: string[],
     notes: string,
   ): Promise<boolean> {
     setBusyCaseId(id);
@@ -110,6 +117,7 @@ export function GoldenEvalsPanel() {
     try {
       await evalsApi.updateCase(id, {
         expected_verdict: expectedVerdict,
+        matched_asset_slugs: matchedAssetSlugs,
         notes: notes.trim(),
       });
       await loadAll();
@@ -250,6 +258,13 @@ export function GoldenEvalsPanel() {
                     </span>
                   </div>
                 </div>
+                {!r.passed && r.verdictMatched && r.assetMatched === false && (
+                  <p className="mt-1.5 rounded bg-amber-500/10 px-2 py-1 text-amber-800 dark:text-amber-300">
+                    <strong>Veredicto OK ({r.actualVerdict}), pero activo incorrecto:</strong>{' '}
+                    esperaba [{r.expectedAssets.join(', ')}] y devolvió [
+                    {r.actualAssets.join(', ') || 'ninguno'}].
+                  </p>
+                )}
                 {(r.error || r.modelReason) && (
                   <p className="mt-1.5 text-fg-muted">
                     <strong className="text-fg">Motivo del modelo:</strong>{' '}
@@ -284,6 +299,7 @@ export function GoldenEvalsPanel() {
             <GoldenEvalCaseCard
               key={item.id}
               item={item}
+              availableAssets={availableAssets}
               busy={busyCaseId === item.id}
               onSaveEdit={handleSaveEdit}
               onToggleActive={handleToggleActive}

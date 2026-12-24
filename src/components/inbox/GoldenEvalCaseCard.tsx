@@ -2,7 +2,7 @@
  * @file GoldenEvalCaseCard.tsx
  * @module inbox
  * @tags @tag:ui:card @tag:flow:golden-evals @tag:data:brain_eval_cases
- * @summary Tarjeta individual de un caso Golden Eval con edición rápida de veredicto esperado, archivado y aviso de vigencia.
+ * @summary Tarjeta individual de un caso Golden Eval con edición de veredicto, activos esperados, archivado y vigencia.
  */
 'use client';
 
@@ -23,6 +23,8 @@ const VERDICT_OPTIONS: UrlVerdictCode[] = [
   'DISCARD',
 ];
 
+const ASSET_AGNOSTIC_VERDICTS = new Set<UrlVerdictCode>(['DISCARD', 'NEW_PRODUCT_IDEA']);
+
 function getCaseExpectedVerdict(item: EvalCase): UrlVerdictCode {
   const v = item.expected_verdict?.verdict;
   return typeof v === 'string' && VERDICT_OPTIONS.includes(v as UrlVerdictCode)
@@ -37,14 +39,21 @@ function getCaseExpectedAssets(item: EvalCase): string[] {
 
 interface GoldenEvalCaseCardProps {
   item: EvalCase;
+  availableAssets: string[];
   busy: boolean;
-  onSaveEdit: (id: string, expectedVerdict: UrlVerdictCode, notes: string) => Promise<boolean>;
+  onSaveEdit: (
+    id: string,
+    expectedVerdict: UrlVerdictCode,
+    matchedAssetSlugs: string[],
+    notes: string,
+  ) => Promise<boolean>;
   onToggleActive: (item: EvalCase) => Promise<void>;
   onDelete: (item: EvalCase) => Promise<void>;
 }
 
 export function GoldenEvalCaseCard({
   item,
+  availableAssets,
   busy,
   onSaveEdit,
   onToggleActive,
@@ -54,12 +63,36 @@ export function GoldenEvalCaseCard({
   const assets = getCaseExpectedAssets(item);
   const [editing, setEditing] = useState(false);
   const [editVerdict, setEditVerdict] = useState<UrlVerdictCode>(expected);
+  const [editAssets, setEditAssets] = useState<string[]>(assets);
   const [editNotes, setEditNotes] = useState(item.notes);
 
+  const isAssetAgnostic = ASSET_AGNOSTIC_VERDICTS.has(editVerdict);
+  const selectableAssets = Array.from(new Set([...availableAssets, ...editAssets]));
+
+  function handleVerdictChange(next: UrlVerdictCode) {
+    setEditVerdict(next);
+    if (ASSET_AGNOSTIC_VERDICTS.has(next)) {
+      setEditAssets([]);
+    }
+  }
+
+  function toggleAsset(slug: string) {
+    setEditAssets((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug],
+    );
+  }
+
   async function handleSave() {
-    const ok = await onSaveEdit(item.id, editVerdict, editNotes);
+    const cleanAssets = isAssetAgnostic ? [] : editAssets;
+    const ok = await onSaveEdit(item.id, editVerdict, cleanAssets, editNotes);
     if (ok) setEditing(false);
   }
+
+  const failedOnlyOnAsset =
+    Boolean(item.latest_run) &&
+    !item.latest_run?.passed &&
+    item.latest_run?.actual_verdict === expected &&
+    item.latest_run?.asset_matched === false;
 
   return (
     <SurfaceCard className="space-y-2.5">
@@ -88,6 +121,13 @@ export function GoldenEvalCaseCard({
           </div>
           <div className="text-sm font-medium">{item.name}</div>
           {item.notes && <p className="text-xs text-fg-muted">{item.notes}</p>}
+          {failedOnlyOnAsset && item.latest_run && (
+            <p className="rounded bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-800 dark:text-amber-300">
+              <strong>Veredicto OK ({expected}), pero falló el activo:</strong> esperaba [
+              {(item.latest_run.expected_assets ?? assets).join(', ')}] y devolvió [
+              {(item.latest_run.actual_assets ?? []).join(', ') || 'ninguno'}].
+            </p>
+          )}
           {item.latest_run && !item.latest_run.passed && item.latest_run.model_reason && (
             <p className="rounded bg-red-500/5 px-2.5 py-1.5 text-xs text-fg-muted">
               <strong className="text-fg">
@@ -105,11 +145,12 @@ export function GoldenEvalCaseCard({
             onClick={() => {
               if (!editing) {
                 setEditVerdict(expected);
+                setEditAssets(assets);
                 setEditNotes(item.notes);
               }
               setEditing((v) => !v);
             }}
-            title="Editar veredicto esperado"
+            title="Editar veredicto y activos esperados"
           >
             <Pencil className="h-3.5 w-3.5" />
           </ActionButton>
@@ -133,28 +174,60 @@ export function GoldenEvalCaseCard({
       </div>
 
       {editing && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2.5">
-          <select
-            value={editVerdict}
-            onChange={(e) => setEditVerdict(e.target.value as UrlVerdictCode)}
-            className="rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs"
-          >
-            {VERDICT_OPTIONS.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-          <input
-            type="text"
-            value={editNotes}
-            onChange={(e) => setEditNotes(e.target.value)}
-            placeholder="Nota de criterio o motivo del ajuste"
-            className="min-w-[200px] flex-1 rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs"
-          />
-          <ActionButton loading={busy} onClick={() => void handleSave()}>
-            Guardar
-          </ActionButton>
+        <div className="space-y-2.5 border-t border-border pt-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={editVerdict}
+              onChange={(e) => handleVerdictChange(e.target.value as UrlVerdictCode)}
+              className="rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs"
+            >
+              {VERDICT_OPTIONS.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              value={editNotes}
+              onChange={(e) => setEditNotes(e.target.value)}
+              placeholder="Nota de criterio o motivo del ajuste"
+              className="min-w-[200px] flex-1 rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs"
+            />
+            <ActionButton loading={busy} onClick={() => void handleSave()}>
+              Guardar
+            </ActionButton>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-fg-muted">Activos esperados:</span>
+            {isAssetAgnostic ? (
+              <span className="italic text-fg-muted">
+                Sin activos requeridos para {editVerdict}.
+              </span>
+            ) : selectableAssets.length === 0 ? (
+              <span className="italic text-fg-muted">Sin activos configurados.</span>
+            ) : (
+              selectableAssets.map((slug) => {
+                const selected = editAssets.includes(slug);
+                return (
+                  <button
+                    key={slug}
+                    type="button"
+                    onClick={() => toggleAsset(slug)}
+                    className={`rounded-md border px-2 py-0.5 font-mono text-[11px] transition ${
+                      selected
+                        ? 'border-accent bg-accent/15 text-fg'
+                        : 'border-border bg-bg text-fg-muted hover:text-fg'
+                    }`}
+                  >
+                    {selected ? '✓ ' : '+ '}
+                    {slug}
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
       )}
     </SurfaceCard>

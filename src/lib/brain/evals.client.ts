@@ -13,6 +13,9 @@ const latestRunSummarySchema = z.object({
   created_at: z.string(),
   model_reason: z.string(),
   actual_verdict: z.string().nullable(),
+  asset_matched: z.boolean().nullable().optional(),
+  expected_assets: z.array(z.string()).optional(),
+  actual_assets: z.array(z.string()).optional(),
 });
 
 export const evalCaseSchema = z.object({
@@ -60,6 +63,7 @@ export const evalCaseExecutionItemSchema = z.object({
   passed: z.boolean(),
   score: z.coerce.number(),
   verdictMatched: z.boolean(),
+  assetMatched: z.boolean().optional(),
   expectedVerdict: urlVerdictCodeSchema,
   actualVerdict: urlVerdictCodeSchema.nullable(),
   expectedAssets: z.array(z.string()),
@@ -115,6 +119,7 @@ export const evalsApi = {
     payload: {
       name?: string;
       expected_verdict?: UrlVerdictCode;
+      matched_asset_slugs?: string[];
       notes?: string;
       is_active?: boolean;
     },
