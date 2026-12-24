@@ -1,8 +1,8 @@
 # Directrices de Gobernanza y Constitución de `labs-web`
 
-> **Constitución Técnica de Reglas Duras para Agentes de `labs-web` (Web Pública + Panel Privado `/brain` + Futuro Portal `/portal`).**
-> **Principio rector:** Código 100% mantenido y evolucionado por IA (*AI-First*) y preparado para operar con su propia instancia de **La Churrería**.
-> **Estado del proyecto:** Diseño inicial — Capa 1 en validación (sin código implementado todavía).
+> **Constitución Técnica de Reglas Duras para Agentes de `espadaworks-web` (Web Pública + Panel Privado `/brain` + Portal `/portal` + `/preview/[token]`).**
+> **Principio rector:** Código 100% mantenido y evolucionado por IA (*AI-First*), compatible con **Venom (`la-churreria`)** y **productizable para instancias cliente** (*Client-Ready by Design*).
+> **Estado del proyecto:** Producción 24/7 en vivo (`https://espadaworks.com` · Hetzner CX33 + Coolify + Cloudflare).
 
 ---
 
@@ -37,5 +37,10 @@
 ## 5. Fuente Única de Verdad de Base de Datos
 - El esquema SQL se versiona exclusivamente en `labs-brain/supabase/migrations/`. `labs-web` consume tablas permitidas por RLS y la API autenticada de `labs-brain`.
 
-## 6. Router de Contexto
+## 6. Diseño Productizable para Clientes (`Client-Ready by Design`)
+`espadaworks-web` sirve hoy la web de EspadaWorks y el panel privado del fundador, pero las vistas núcleo del Brain (`assistant`, `radar`, `backlog`, `assets`/memoria) deben mantenerse desacopladas de las vistas exclusivas de operación interna (`clients`, `presales`, `jobs`, `Golden Evals`, `ProcessTiersTab`):
+- Evitar hardcodear nombres de marca o del propietario dentro de componentes de dominio reutilizables (preferir props, datos de API o configuración centralizada).
+- Mantener cada pantalla de dominio modular para poder componer una futura interfaz simplificada **"Modo Cliente"** (Chat/Voz + Radar sectorial + Backlog aprobable hacia su Venom + Memoria de empresa) sin duplicar lógica ni exponer controles técnicos internos.
+
+## 7. Router de Contexto
 - Antes de explorar el repositorio, consultar [.agents/context/INDEX.md](.agents/context/INDEX.md).
