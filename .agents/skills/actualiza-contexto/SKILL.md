@@ -42,7 +42,7 @@ Si el proyecto Next.js ya está inicializado:
    *(Valida `tsc --noEmit --noUnusedLocals`, guardrails ESLint y `next build` con código 0).*
 2. Verifica que todo componente nuevo en `src/components/` respete los sufijos web y el encabezado JSDoc `@tags` compatibles con `la-churreria/src/indexer.ts`.
 3. Comprueba que no existan secretos, `service_role` ni correos personales hardcodeados en `src/`.
-4. **Regla de Documentación Modular (*Progressive Disclosure*):** verifica que ningún `.md` en `.agents/context/` o `docs/` supere ~`20.000` caracteres (`~20 KB`) o `250` líneas; si alguno rebasa ese límite al crecer, divídelo en una subcarpeta temática con un `INDEX.md` corto (`<= 50` líneas) y subdocumentos focalizados (`~5–15 KB`).
+4. **Regla de Documentación Modular (*Progressive Disclosure*):** verifica que ningún `.md` en `.agents/context/` o `docs/` supere ~`20.000` caracteres (`~20 KB`) o `250` líneas; si alguno rebasa ese límite al crecer, divídelo en una subcarpeta temática con un `INDEX.md` corto (`<= 50` líneas) y subdocumentos focalizados (`~5–15 KB`), **eliminando el archivo monolítico original** (sin dejar punteros duplicados) y actualizando las referencias.
 
 ---
 
