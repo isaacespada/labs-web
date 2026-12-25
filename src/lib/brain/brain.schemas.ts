@@ -150,14 +150,14 @@ export const urlVerdictCodeSchema = z.enum([
 ]);
 
 export const alterEgoSparkSchema = z.object({
-  lever: z.enum(['model_inversion', 'trojan_horse', 'unexpected_cross', 'asymmetry_10x']).optional(),
-  axis: z.enum(['brain_self', 'core_engine', 'new_asset']).optional(),
+  lever: z.enum(['model_inversion', 'trojan_horse', 'unexpected_cross', 'asymmetry_10x']).nullish(),
+  axis: z.enum(['brain_self', 'core_engine', 'new_asset']).nullish(),
   spark: z.string(),
-  unfair_advantage: z.string().default(''),
-  test_48h: z.string().default(''),
-  followup_prompt: z.string().optional(),
-  provider: z.string().optional(),
-  model: z.string().optional(),
+  unfair_advantage: z.string().nullish(),
+  test_48h: z.string().nullish(),
+  followup_prompt: z.string().nullish(),
+  provider: z.string().nullish(),
+  model: z.string().nullish(),
 });
 
 export const verdictDetailSchema = z.object({
