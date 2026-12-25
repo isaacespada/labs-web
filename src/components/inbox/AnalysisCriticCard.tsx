@@ -56,6 +56,55 @@ export function AnalysisCriticCard({ critic, provider, model }: AnalysisCriticCa
   );
 }
 
+const ALTER_EGO_LEVER_LABELS: Record<string, string> = {
+  model_inversion: 'Inversión 1→N',
+  trojan_horse: 'Caballo de Troya',
+  unexpected_cross: 'Cruce inesperado',
+  asymmetry_10x: 'Asimetría 10×',
+};
+
+const ALTER_EGO_AXIS_LABELS: Record<string, string> = {
+  brain_self: 'Propio Brain',
+  core_engine: 'Motor Core',
+  new_asset: 'Nuevo Activo',
+};
+
+export function AnalysisAlterEgoCard({
+  alterEgo,
+}: {
+  alterEgo: NonNullable<NonNullable<UrlAnalysis['verdict_json']>['alter_ego']>;
+}) {
+  const badgeParts = [
+    alterEgo.lever ? ALTER_EGO_LEVER_LABELS[alterEgo.lever] ?? alterEgo.lever : null,
+    alterEgo.axis ? ALTER_EGO_AXIS_LABELS[alterEgo.axis] ?? alterEgo.axis : null,
+  ].filter(Boolean);
+
+  return (
+    <SurfaceCard className="space-y-3 border-violet-500/35 bg-violet-500/5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">🧪 Ricky · ¿Y si...?</h2>
+        {badgeParts.length > 0 && <StatusBadge tone="info">{badgeParts.join(' · ')}</StatusBadge>}
+      </div>
+      <p className="text-xs leading-relaxed text-fg">{alterEgo.spark}</p>
+      {alterEgo.unfair_advantage && (
+        <div>
+          <div className="text-[11px] font-semibold uppercase text-fg-muted">Ventaja injusta</div>
+          <p className="mt-0.5 text-xs text-fg-muted">{alterEgo.unfair_advantage}</p>
+        </div>
+      )}
+      {alterEgo.test_48h && (
+        <div>
+          <div className="text-[11px] font-semibold uppercase text-fg-muted">Test de 48 h</div>
+          <p className="mt-0.5 text-xs text-fg-muted">{alterEgo.test_48h}</p>
+        </div>
+      )}
+      <div className="font-mono text-[10px] text-fg-muted">
+        Ricky: {alterEgo.provider ?? '-'} / {alterEgo.model ?? '-'}
+      </div>
+    </SurfaceCard>
+  );
+}
+
 export function AnalysisMatchedAssetsCard({
   assets,
 }: {

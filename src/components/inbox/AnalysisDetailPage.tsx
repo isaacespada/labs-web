@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnalysisCorrectionForm } from '@/components/inbox/AnalysisCorrectionForm';
 import {
+  AnalysisAlterEgoCard,
   AnalysisCriticCard,
   AnalysisEvidenceSections,
   AnalysisMatchedAssetsCard,
@@ -332,6 +333,8 @@ export function AnalysisDetailPage({ id }: { id: string }) {
                 model={item.critic_model}
               />
             )}
+
+            {verdict.alter_ego && <AnalysisAlterEgoCard alterEgo={verdict.alter_ego} />}
 
             <AnalysisMatchedAssetsCard assets={verdict.matched_assets} />
 

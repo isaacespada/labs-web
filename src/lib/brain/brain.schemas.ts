@@ -149,6 +149,17 @@ export const urlVerdictCodeSchema = z.enum([
   'DISCARD',
 ]);
 
+export const alterEgoSparkSchema = z.object({
+  lever: z.enum(['model_inversion', 'trojan_horse', 'unexpected_cross', 'asymmetry_10x']).optional(),
+  axis: z.enum(['brain_self', 'core_engine', 'new_asset']).optional(),
+  spark: z.string(),
+  unfair_advantage: z.string().default(''),
+  test_48h: z.string().default(''),
+  followup_prompt: z.string().optional(),
+  provider: z.string().optional(),
+  model: z.string().optional(),
+});
+
 export const verdictDetailSchema = z.object({
   verdict: urlVerdictCodeSchema,
   impact_score: z.number(),
@@ -161,6 +172,7 @@ export const verdictDetailSchema = z.object({
   why_it_matters: z.string().default(''),
   risks_or_noise: z.string().default(''),
   next_steps: z.array(z.string()).default([]),
+  alter_ego: alterEgoSparkSchema.nullable().optional(),
 });
 
 export const criticDetailSchema = z.object({
