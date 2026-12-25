@@ -42,5 +42,6 @@
 - Evitar hardcodear nombres de marca o del propietario dentro de componentes de dominio reutilizables (preferir props, datos de API o configuración centralizada).
 - Mantener cada pantalla de dominio modular para poder componer una futura interfaz simplificada **"Modo Cliente"** (Chat/Voz + Radar sectorial + Backlog aprobable hacia su Venom + Memoria de empresa) sin duplicar lógica ni exponer controles técnicos internos.
 
-## 7. Router de Contexto
+## 7. Router de Contexto y Documentación Modular (*Progressive Disclosure*)
 - Antes de explorar el repositorio, consultar [.agents/context/INDEX.md](.agents/context/INDEX.md).
+- **Límite de tamaño en `.md`:** ningún documento en `.agents/context/` o `docs/` debe superar **~`20.000` caracteres (~`20 KB`) o `250` líneas**. Cuando un documento crezca por encima de ese umbral, debe dividirse en una **subcarpeta temática** con un `INDEX.md` corto (`<= 50` líneas) y subdocumentos focalizados (`~5–15 KB` / `~70–180` líneas cada uno) para que el Brain (`inspect_asset_repo`), Antigravity y Venom lleguen a tiro hecho en 1–2 lecturas.
