@@ -29,6 +29,7 @@ import {
 } from '@/lib/brain/presales.client';
 import { MockupPreviewFrame } from './MockupPreviewFrame';
 import { PresalesBudgetBox } from './PresalesBudgetBox';
+import { PresalesInstagramDmBox } from './PresalesInstagramDmBox';
 import { PresalesShareBar } from './PresalesShareBar';
 import { PresalesTierSelector } from './PresalesTierSelector';
 
@@ -239,7 +240,8 @@ export function PresalesProposalEditor({
                 rel="noreferrer"
                 className="mt-1 inline-flex items-center gap-1 text-xs text-accent underline underline-offset-4"
               >
-                Web original: {proposal.source_website_url}
+                {proposal.source_website_url.includes('instagram.com/') ? 'Perfil Instagram: ' : 'Web original: '}
+                {proposal.source_website_url}
                 <ExternalLink className="h-3 w-3" />
               </a>
             )}
@@ -284,6 +286,7 @@ export function PresalesProposalEditor({
           loading={togglingShare}
           onToggleShare={(enabled) => void handleToggleShare(enabled)}
         />
+        <PresalesInstagramDmBox ownerNotes={ownerNotes} shareToken={proposal.share_token} />
 
         {/* Título, complejidad y semanas */}
         <div className="grid gap-3 sm:grid-cols-12">

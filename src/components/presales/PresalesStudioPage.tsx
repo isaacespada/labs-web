@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { Globe, RefreshCw, ShieldAlert, Sparkles, Upload } from 'lucide-react';
+import { Camera, Globe, RefreshCw } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -22,9 +22,10 @@ import {
   type PresalesQualityTier,
 } from '@/lib/brain/presales.client';
 import { ActiveTaskBanner } from './ActiveTaskBanner';
+import { PresalesInstagramForm, type InstagramFormSubmitPayload } from './PresalesInstagramForm';
+import { PresalesLeadForm } from './PresalesLeadForm';
 import { PresalesProposalEditor } from './PresalesProposalEditor';
 import { PresalesProposalsList } from './PresalesProposalsList';
-import { PresalesTierSelector } from './PresalesTierSelector';
 import { PresalesUrlForm } from './PresalesUrlForm';
 
 export function PresalesStudioPage() {
@@ -33,7 +34,10 @@ export function PresalesStudioPage() {
 
   const [leads, setLeads] = useState<ClientLead[]>([]);
   const [proposals, setProposals] = useState<PresalesProposal[]>([]);
-  const [sourceMode, setSourceMode] = useState<'url' | 'lead'>(initialLeadId ? 'lead' : 'url');
+  const [sourceMode, setSourceMode] = useState<'url' | 'instagram' | 'lead'>(
+    initialLeadId ? 'lead' : 'url',
+  );
+  const [apifyConfigured, setApifyConfigured] = useState(false);
   const [selectedLeadId, setSelectedLeadId] = useState(initialLeadId);
   const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
 
@@ -66,7 +70,17 @@ export function PresalesStudioPage() {
         ]);
         setLeads(refLeads);
         setProposals(refProps);
-        setNotice('Proceso en curso completado y recargado.');
+        const resObj =
+          finished.result && typeof finished.result === 'object'
+            ? (finished.result as { lead?: { id?: string }; proposal?: { id?: string }; mockupWarning?: string })
+            : null;
+        if (resObj?.lead?.id) setSelectedLeadId(resObj.lead.id);
+        if (resObj?.proposal?.id) setSelectedProposalId(resObj.proposal.id);
+        setNotice(
+          resObj?.mockupWarning
+            ? `Proceso completado. Aviso maqueta: ${resObj.mockupWarning}`
+            : 'Proceso en curso completado y recargado.',
+        );
       } else if (finished.status === 'cancelled') {
         setNotice('Proceso detenido por el usuario.');
       } else if (finished.status === 'failed') {
@@ -82,15 +96,17 @@ export function PresalesStudioPage() {
     setLoading(true);
     setError(null);
     try {
-      const [fetchedLeads, fetchedProposals, runningTasks, fetchedTiers] = await Promise.all([
+      const [fetchedLeads, fetchedProposals, runningTasks, fetchedTiers, caps] = await Promise.all([
         brainApi.listPortalLeads(),
         presalesApi.listAdminProposals(),
         presalesApi.listActiveTasks().catch(() => [] as PresalesAsyncTask[]),
         livingBrainApi.listProcessTiers().catch(() => [] as ProcessTierConfig[]),
+        presalesApi.getCapabilities().catch(() => ({ apifyConfigured: false })),
       ]);
       setLeads(fetchedLeads);
       setProposals(fetchedProposals);
       setProcessTiers(fetchedTiers);
+      setApifyConfigured(caps.apifyConfigured);
 
       const targetLeadId =
         initialLeadId && fetchedLeads.some((l) => l.id === initialLeadId)
@@ -115,7 +131,10 @@ export function PresalesStudioPage() {
 
   useEffect(() => {
     if (tierTouched || processTiers.length === 0) return;
-    const prefKey = sourceMode === 'url' && autoGenerateMockup ? 'presales.mockup' : 'presales.estimate';
+    const prefKey =
+      (sourceMode === 'url' || sourceMode === 'instagram') && autoGenerateMockup
+        ? 'presales.mockup'
+        : 'presales.estimate';
     const matchedTier = processTiers.find((t) => t.process_key === prefKey)?.default_tier;
     if (matchedTier === 'C' || matchedTier === 'B' || matchedTier === 'A') setQualityTier(matchedTier);
   }, [autoGenerateMockup, processTiers, sourceMode, tierTouched]);
@@ -185,6 +204,21 @@ export function PresalesStudioPage() {
     }
   }
 
+  function applyOutboundCreated(
+    label: string,
+    res: { lead: ClientLead; proposal: PresalesProposal; extractionQuality: string; mockupWarning?: string },
+  ) {
+    setLeads((prev) => [res.lead, ...prev]);
+    setProposals((prev) => [res.proposal, ...prev]);
+    setSelectedLeadId(res.lead.id);
+    setSelectedProposalId(res.proposal.id);
+    setNotice(
+      res.mockupWarning
+        ? `${label} (${res.extractionQuality}) y estimación creada. Aviso maqueta: ${res.mockupWarning}`
+        : `${label} (${res.extractionQuality}), estimación y maqueta listos.`,
+    );
+  }
+
   async function handleGenerateFromUrl(e: FormEvent) {
     e.preventDefault();
     if (!websiteUrl.trim() || activeTask) return;
@@ -193,29 +227,35 @@ export function PresalesStudioPage() {
     setNotice(null);
     try {
       const res = await presalesApi.generateFromUrl(
-        {
-          website_url: websiteUrl.trim(),
-          owner_note: urlOwnerNote.trim(),
-          budget_currency: currency,
-          confidential_mode: confidentialMode,
-          auto_generate_mockup: autoGenerateMockup,
-          quality_tier: qualityTier,
-        },
+        { website_url: websiteUrl.trim(), owner_note: urlOwnerNote.trim(), budget_currency: currency, confidential_mode: false, auto_generate_mockup: autoGenerateMockup, quality_tier: qualityTier },
         (task) => setActiveTask(task.status === 'running' ? task : null),
       );
-      setLeads((prev) => [res.lead, ...prev]);
-      setProposals((prev) => [res.proposal, ...prev]);
-      setSelectedLeadId(res.lead.id);
-      setSelectedProposalId(res.proposal.id);
+      applyOutboundCreated('Web analizada', res);
       setWebsiteUrl('');
       setUrlOwnerNote('');
-      setNotice(
-        res.mockupWarning
-          ? `Web analizada (${res.extractionQuality}) y estimación creada. Aviso maqueta: ${res.mockupWarning}`
-          : `Web analizada (${res.extractionQuality}), estimación y prototipo interactivo listos.`,
-      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo analizar la URL');
+    } finally {
+      setGenerating(false);
+      setActiveTask(null);
+    }
+  }
+
+  async function handleGenerateFromInstagram(payload: InstagramFormSubmitPayload): Promise<boolean> {
+    if (activeTask) return false;
+    setGenerating(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await presalesApi.generateFromInstagram(
+        { ...payload, budget_currency: currency, confidential_mode: false, auto_generate_mockup: autoGenerateMockup, quality_tier: qualityTier },
+        (task) => setActiveTask(task.status === 'running' ? task : null),
+      );
+      applyOutboundCreated('Instagram analizado (con borrador DM)', res);
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo analizar el perfil de Instagram');
+      return false;
     } finally {
       setGenerating(false);
       setActiveTask(null);
@@ -263,29 +303,41 @@ export function PresalesStudioPage() {
         {/* Columna izquierda: generador + listado de propuestas */}
         <aside className="space-y-4 lg:col-span-4">
           <SurfaceCard className="space-y-3">
-            <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-bg p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-lg bg-bg p-1">
               <button
                 type="button"
                 onClick={() => setSourceMode('url')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition ${
                   sourceMode === 'url'
                     ? 'bg-accent text-accent-fg'
                     : 'text-fg-muted hover:text-fg'
                 }`}
               >
                 <Globe className="h-3.5 w-3.5" />
-                Desde URL
+                Web
+              </button>
+              <button
+                type="button"
+                onClick={() => setSourceMode('instagram')}
+                className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition ${
+                  sourceMode === 'instagram'
+                    ? 'bg-accent text-accent-fg'
+                    : 'text-fg-muted hover:text-fg'
+                }`}
+              >
+                <Camera className="h-3.5 w-3.5" />
+                Instagram
               </button>
               <button
                 type="button"
                 onClick={() => setSourceMode('lead')}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`rounded-md px-2 py-1.5 text-xs font-medium transition ${
                   sourceMode === 'lead'
                     ? 'bg-accent text-accent-fg'
                     : 'text-fg-muted hover:text-fg'
                 }`}
               >
-                Desde solicitud
+                Solicitud
               </button>
             </div>
 
@@ -308,94 +360,43 @@ export function PresalesStudioPage() {
                 onAutoGenerateMockupChange={setAutoGenerateMockup}
                 onSubmit={(e) => void handleGenerateFromUrl(e)}
               />
-            ) : leads.length === 0 ? (
-              <p className="text-xs text-fg-muted">
-                No hay solicitudes comerciales todavía. Cuando llegue una solicitud en `/`, podrás
-                generar aquí su propuesta.
-              </p>
+            ) : sourceMode === 'instagram' ? (
+              <PresalesInstagramForm
+                apifyConfigured={apifyConfigured}
+                currency={currency}
+                qualityTier={qualityTier}
+                autoGenerateMockup={autoGenerateMockup}
+                generating={generating}
+                activeTask={activeTask}
+                onCurrencyChange={setCurrency}
+                onQualityTierChange={(t) => {
+                  setTierTouched(true);
+                  setQualityTier(t);
+                }}
+                onAutoGenerateMockupChange={setAutoGenerateMockup}
+                onSubmitPayload={handleGenerateFromInstagram}
+                onError={setError}
+              />
             ) : (
-              <form onSubmit={(e) => void handleGenerateEstimation(e)} className="space-y-3">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-fg-muted">
-                    Solicitud de cliente
-                  </label>
-                  <select
-                    value={selectedLeadId}
-                    onChange={(e) => handleLeadChange(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-bg px-2.5 py-2 text-xs"
-                  >
-                    {leads.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.company_or_project || l.full_name} ({l.email})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label className="text-xs font-medium text-fg-muted">
-                      Brief / documentación
-                    </label>
-                    <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] text-accent hover:underline">
-                      <Upload className="h-3 w-3" />
-                      Subir .md/.txt
-                      <input
-                        type="file"
-                        accept=".md,.txt,text/markdown,text/plain"
-                        onChange={(e) => void handleBriefFileUpload(e)}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-                  <textarea
-                    rows={5}
-                    placeholder="Pega aquí la documentación del cliente (si ya la adjuntó en su solicitud aparece cargada)..."
-                    value={briefMd}
-                    onChange={(e) => setBriefMd(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-xs"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="mb-1 block text-[11px] text-fg-muted">Divisa rango</label>
-                    <select
-                      value={currency}
-                      onChange={(e) => setCurrency(e.target.value as PresalesCurrency)}
-                      className="w-full rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs"
-                    >
-                      <option value="EUR">EUR (€)</option>
-                      <option value="USD">USD ($)</option>
-                    </select>
-                  </div>
-                  <label className="flex cursor-pointer items-center gap-1.5 pt-4 text-[11px] text-fg-muted">
-                    <input
-                      type="checkbox"
-                      checked={confidentialMode}
-                      onChange={(e) => setConfidentialMode(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded accent-accent"
-                    />
-                    <span className="inline-flex items-center gap-1">
-                      <ShieldAlert className="h-3 w-3" />
-                      NDA (zero-retention)
-                    </span>
-                  </label>
-                </div>
-
-                <PresalesTierSelector
-                  value={qualityTier}
-                  onChange={(t) => {
-                    setTierTouched(true);
-                    setQualityTier(t);
-                  }}
-                />
-
-                <ActionButton type="submit" loading={generating} className="w-full">
-                  <Sparkles className="h-4 w-4" />
-                  {generating ? 'Estimando...' : `Generar Estimación IA (Tier ${qualityTier})`}
-                </ActionButton>
-              </form>
+              <PresalesLeadForm
+                leads={leads}
+                selectedLeadId={selectedLeadId}
+                briefMd={briefMd}
+                currency={currency}
+                confidentialMode={confidentialMode}
+                qualityTier={qualityTier}
+                generating={generating}
+                onLeadChange={handleLeadChange}
+                onBriefChange={setBriefMd}
+                onBriefFileUpload={(e) => void handleBriefFileUpload(e)}
+                onCurrencyChange={setCurrency}
+                onConfidentialModeChange={setConfidentialMode}
+                onQualityTierChange={(t) => {
+                  setTierTouched(true);
+                  setQualityTier(t);
+                }}
+                onSubmit={(e) => void handleGenerateEstimation(e)}
+              />
             )}
           </SurfaceCard>
 

@@ -19,6 +19,7 @@ interface ActiveTaskBannerProps {
 
 const KIND_LABELS: Record<PresalesAsyncTask['kind'], string> = {
   from_url: 'Auditoría web y maqueta',
+  from_instagram: 'Auditoría Instagram y maqueta',
   mockup: 'Generación de maqueta IA',
   hotfix: 'Hotfix quirúrgico IA',
 };

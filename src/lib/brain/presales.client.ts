@@ -65,7 +65,7 @@ export type PresalesQualityTier = 'C' | 'B' | 'A';
 
 export const presalesAsyncTaskSchema = z.object({
   taskId: z.string(),
-  kind: z.enum(['from_url', 'mockup', 'hotfix']),
+  kind: z.enum(['from_url', 'from_instagram', 'mockup', 'hotfix']),
   proposalId: z.string().optional(),
   status: z.enum(['running', 'completed', 'failed', 'cancelled']),
   stage: z.string(),
@@ -80,7 +80,14 @@ const fromUrlResultSchema = z.object({
   proposal: presalesProposalSchema,
   extractionQuality: z.string(),
   mockupWarning: z.string().optional(),
+  extractionWarning: z.string().optional(),
+  apifyStatus: z.string().optional(),
 });
+
+export interface PresalesInstagramScreenshot {
+  data_base64: string;
+  mime_type: 'image/jpeg' | 'image/png' | 'image/webp';
+}
 
 async function pollRawTask(
   taskId: string,
@@ -140,6 +147,12 @@ export const presalesApi = {
   listActiveTasks: (): Promise<PresalesAsyncTask[]> =>
     brainRequest('/api/v1/presales/admin/tasks/active', z.array(presalesAsyncTaskSchema)),
 
+  getCapabilities: (): Promise<{ apifyConfigured: boolean }> =>
+    brainRequest(
+      '/api/v1/presales/admin/capabilities',
+      z.object({ apifyConfigured: z.boolean() }),
+    ),
+
   cancelTask: (taskId: string): Promise<PresalesAsyncTask> =>
     brainRequest(
       `/api/v1/presales/admin/tasks/${encodeURIComponent(taskId)}/cancel`,
@@ -167,9 +180,39 @@ export const presalesApi = {
     proposal: PresalesProposal;
     extractionQuality: string;
     mockupWarning?: string;
+    extractionWarning?: string;
+    apifyStatus?: string;
   }> => {
     const task = await brainRequest(
       '/api/v1/presales/admin/proposals/from-url-async',
+      presalesAsyncTaskSchema,
+      { method: 'POST', body: JSON.stringify(payload) },
+    );
+    onUpdate?.(task);
+    return pollPresalesTask(task.taskId, fromUrlResultSchema, onUpdate);
+  },
+
+  generateFromInstagram: async (
+    payload: {
+      instagram_input: string;
+      screenshots: PresalesInstagramScreenshot[];
+      owner_note: string;
+      budget_currency: PresalesCurrency;
+      confidential_mode: boolean;
+      auto_generate_mockup: boolean;
+      quality_tier?: PresalesQualityTier;
+    },
+    onUpdate?: (task: PresalesAsyncTask) => void,
+  ): Promise<{
+    lead: ClientLead;
+    proposal: PresalesProposal;
+    extractionQuality: string;
+    mockupWarning?: string;
+    extractionWarning?: string;
+    apifyStatus?: string;
+  }> => {
+    const task = await brainRequest(
+      '/api/v1/presales/admin/proposals/from-instagram-async',
       presalesAsyncTaskSchema,
       { method: 'POST', body: JSON.stringify(payload) },
     );
