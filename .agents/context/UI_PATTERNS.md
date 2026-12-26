@@ -1,7 +1,7 @@
 # 🎨 Patrones de Diseño y Componentes Canónicos — `labs-web` (UI_PATTERNS.md)
 
 > **Guía canónica AI-First de interfaz de usuario para `labs-web`.**
-> **Versión:** 0.3 (Identidad propia 100% web, independiente de Gordite, optimizada para el indexador de `la-churreria` y Client-Ready by Design).
+> **Versión:** 0.4 (Identidad propia 100% web, independiente de Gordite, optimizada para el indexador de `la-churreria` y Client-Ready by Design).
 
 ---
 
@@ -78,11 +78,14 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/presales/ActiveTaskBanner.tsx` (`@tag:ui:component`) — Banner de progreso asíncrono en `/brain/presales` con botón rojo **Detener proceso** real (`AbortSignal`) y recuperación tras `F5`.
    - `src/components/presales/MockupPreviewFrame.tsx` (`@tag:ui:component`) — Visor `<iframe sandbox="allow-scripts">` con guarda `__labsNavGuard`, selector Escritorio/Móvil y pantalla completa para maquetas visuales.
    - `src/components/presales/PresalesTierSelector.tsx` (`@tag:ui:component`) — Selector compacto de potencia IA (`Tier C Base`, `Tier B Pro`, `Tier A Opus`) con coste orientativo y hueco informativo `Tier S (Venom)`.
-   - `src/components/presales/PresalesUrlForm.tsx` (`@tag:ui:component`) — Formulario **Desde URL** para prospección saliente y generación de maqueta asíncrona con selector de Tier.
+   - `src/components/presales/PresalesUrlForm.tsx` (`@tag:ui:component`) — Formulario **Web** para prospección saliente y generación de maqueta asíncrona con selector de Tier.
+   - `src/components/presales/PresalesInstagramForm.tsx` (`@tag:ui:component`) — Formulario híbrido **Instagram** (Vía A: 1–3 capturas por subida o `Ctrl+V` con compresión Canvas fondo blanco → Vision `0 €` + Vía B: `@usuario`/URL con estado en vivo de `APIFY_API_TOKEN`).
+   - `src/components/presales/PresalesInstagramDmBox.tsx` (`@tag:ui:card`) — Tarjeta solo Owner para copiar en 1 clic el borrador de DM de Instagram (con sustitución automática de `[ENLACE_PREVIEW]` al activar `/preview/[token]` y fallback de portapapeles).
+   - `src/components/presales/PresalesLeadForm.tsx` (`@tag:ui:component`) — Formulario **Solicitud** para generar estimación desde un lead existente (incl. subida `.md`/`.txt` y modo NDA zero-retention).
    - `src/components/presales/PresalesProposalsList.tsx` (`@tag:ui:component`) — Lista de propuestas generadas y selección activa en `/brain/presales`.
    - `src/components/presales/PresalesBudgetBox.tsx` (`@tag:ui:component`) — Editor de rango económico privado (EUR/USD) y control de visibilidad para cliente.
    - `src/components/presales/PresalesShareBar.tsx` (`@tag:ui:card`) — Barra Owner para crear, copiar para WhatsApp, abrir y revocar enlaces de presentación sin login `/preview/[token]`.
-   - `src/components/presales/PresalesProposalEditor.tsx` (`@tag:ui:card`) — Editor Owner de estimación pre-venta, rango orientativo privado/opt-in, selector compacto de Tier con CTAs `(Tier X)` en regeneración y hotfixes, y publicación en `/portal`.
-   - `src/components/presales/PresalesStudioPage.tsx` (`@tag:ui:screen`) — Estudio privado `/brain/presales` con generador dual (**Desde URL** y **Desde solicitud**) cuyo Tier inicial se sincroniza en vivo con `brain_process_tiers`.
+   - `src/components/presales/PresalesProposalEditor.tsx` (`@tag:ui:card`) — Editor Owner de estimación pre-venta, etiqueta dinámica Web/Perfil Instagram, `PresalesInstagramDmBox`, rango orientativo privado/opt-in, selector compacto de Tier con CTAs `(Tier X)` en regeneración/hotfixes y publicación en `/portal`.
+   - `src/components/presales/PresalesStudioPage.tsx` (`@tag:ui:screen`) — Estudio privado `/brain/presales` con 3 entradas (**Web**, **Instagram** y **Solicitud**), estado de capacidades Apify, recuperación tras `F5` seleccionando la propuesta creada y Tier inicial sincronizado con `brain_process_tiers`.
    - `src/components/presales/PublicPreviewPage.tsx` (`@tag:ui:screen`) — Presentación pública sin login `/preview/[token]` con maqueta interactiva, auditoría/alcance y CTA comercial.
    - `src/components/portal/ClientProposalCard.tsx` (`@tag:ui:card`) — Tarjeta de propuesta y maqueta interactiva publicada dentro de `/portal`.

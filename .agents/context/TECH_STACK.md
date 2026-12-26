@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.4 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + Golden Evals con activos Jaccard + Backup/Restore 3-2-1 + Reanálisis in-place)
+> **Versión:** 2.5 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + **Prospección Instagram Híbrida Vía A/B** + Golden Evals Jaccard + Backup/Restore 3-2-1 + Reanálisis in-place)
 
 ---
 
@@ -70,7 +70,7 @@ labs-web/
     │       ├── brain.http.ts
     │       ├── brain.schemas.ts
     │       ├── portal.client.ts
-    │       ├── presales.client.ts       # Polling asíncrono, cancelación STOP y quality_tier C/B/A
+    │       ├── presales.client.ts       # Polling asíncrono (Web + Instagram), capabilities Apify, STOP y quality_tier C/B/A
     │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
     │       ├── evals.client.ts          # Capa 6: Runner de Golden Evals (casos, modelos, ejecuciones y edición/archivado)
     │       ├── living-brain.client.ts   # Capa 6: Working/Episodic Memory, Pending Actions, Tiers, Reflect y Backup/Restore JSON
@@ -123,10 +123,13 @@ labs-web/
     │   ├── clients/              # Capa 4 (Owner): Gestor comercial de Leads y Clientes contratados
     │   │   ├── ClientProjectAdminCard.tsx
     │   │   └── ClientsAdminPage.tsx
-    │   ├── presales/             # Capas 4.5–4.6 (Owner + Público): Estudio Pre-venta IA, STOP y /preview
+    │   ├── presales/             # Capas 4.5–4.6 (Owner + Público): Estudio Pre-venta IA (Web + Instagram Vía A/B + Solicitud), STOP y /preview
     │   │   ├── ActiveTaskBanner.tsx
     │   │   ├── MockupPreviewFrame.tsx
     │   │   ├── PresalesBudgetBox.tsx
+    │   │   ├── PresalesInstagramDmBox.tsx
+    │   │   ├── PresalesInstagramForm.tsx
+    │   │   ├── PresalesLeadForm.tsx
     │   │   ├── PresalesProposalEditor.tsx
     │   │   ├── PresalesProposalsList.tsx
     │   │   ├── PresalesShareBar.tsx
